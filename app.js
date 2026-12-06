@@ -64,10 +64,21 @@
   });
   SGX.split("|").forEach((p) => {
     const [t, u] = p.split(">");
-    const fix = CATFIX.song[t];
-    SONGS.push(fix ? { t, u, fix } : { t, u, x: 1 });
+    SONGS.push({ t, u, x: 1 });
   });
   SONGS.forEach((s) => (s.s = nk(s.t + " " + s.u)));
+  // 区分の手動指定
+  const applyFix = (s, f) => {
+    if (!f) return;
+    if (f === "シャッフル") {
+      s.x = 1;
+      s.shuf = 1;
+    } else {
+      s.fix = f;
+      s.x = 0;
+    }
+  };
+  SONGS.forEach((s) => applyFix(s, CATFIX.song[s.t]));
   /* 並び順：全員 → ユニット（公式サイト順）→ シャッフル・コラボ → ソロ。各グループ内は新しい順 */
   const URANK = (u) => {
     const i = UNITS.indexOf(u);
@@ -96,7 +107,9 @@
     arr.sort((a, b) => a._r - b._r || b._i - a._i);
     return arr;
   }
-  ordr(SONGS, (s) => (s.fix ? URANK(s.fix) : s.u === "全員曲" ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100));
+  ordr(SONGS, (s) =>
+    s.fix ? URANK(s.fix) : s.shuf ? 100 : s.u === "全員曲" ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100,
+  );
 
   /* ---- MV（楽曲当てゲームの収録データより、MVのある曲） ---- */
   const STORIES = [
@@ -150,22 +163,25 @@
   const SOLO = new Set(Object.values(CH).map((c) => c.f.replace(/\s/g, "")));
   const MVS = MVRAW.split("\n").map((l) => {
     const [t, u] = l.split(">");
-    const fix = CATFIX.mv[t];
-    const x = !fix && !UNITS.includes(u) && u !== "ESオールスターズ" && !/^(Adam|Eve)（Eden）$/.test(u);
-    return { t, u, x, fix, solo: SOLO.has(u), s: nk(t + " " + u) };
+    const x = !UNITS.includes(u) && u !== "ESオールスターズ" && !/^(Adam|Eve)（Eden）$/.test(u);
+    const m = { t, u, x, solo: SOLO.has(u), s: nk(t + " " + u) };
+    applyFix(m, CATFIX.mv[t]);
+    return m;
   });
   const SOLOU = {};
   Object.values(CH).forEach((c) => (SOLOU[c.f.replace(/\s/g, "")] = c.u));
   ordr(MVS, (s) =>
     s.fix
       ? URANK(s.fix)
-      : /ESオールスターズ|ドリームスターズ/.test(s.u)
-        ? -1
-        : s.solo
-          ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u]))
-          : URANK(s.u) >= 0
-            ? URANK(s.u)
-            : 100,
+      : s.shuf
+        ? 100
+        : /ESオールスターズ|ドリームスターズ/.test(s.u)
+          ? -1
+          : s.solo
+            ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u]))
+            : URANK(s.u) >= 0
+              ? URANK(s.u)
+              : 100,
   );
   ordr(CARDS, (s) => {
     const k = s.ids[0];
