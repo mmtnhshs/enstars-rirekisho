@@ -60,7 +60,8 @@
   const SONGS = [];
   SGRAW.split("\n").forEach((l) => {
     const [u, ts] = l.split(">");
-    ts.split("|").forEach((t) => SONGS.push({ t, u }));
+    // 全員曲はMVと同じく「ESオールスターズ」と表記する
+    ts.split("|").forEach((t) => SONGS.push(u === "全員曲" ? { t, u: "ESオールスターズ", all: 1 } : { t, u }));
   });
   SGX.split("|").forEach((p) => {
     const [t, u] = p.split(">");
@@ -108,7 +109,7 @@
     return arr;
   }
   ordr(SONGS, (s) =>
-    s.fix ? URANK(s.fix) : s.shuf ? 100 : s.u === "全員曲" ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100,
+    s.fix ? URANK(s.fix) : s.shuf ? 100 : s.all ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100,
   );
 
   /* ---- MV（楽曲当てゲームの収録データより、MVのある曲） ---- */
@@ -164,7 +165,7 @@
   const MVS = MVRAW.split("\n").map((l) => {
     const [t, u] = l.split(">");
     const x = !UNITS.includes(u) && u !== "ESオールスターズ" && !/^(Adam|Eve)（Eden）$/.test(u);
-    const m = { t, u, x, solo: SOLO.has(u), s: nk(t + " " + u) };
+    const m = { t, u, x, solo: SOLO.has(u.replace(/\s/g, "")), s: nk(t + " " + u) };
     applyFix(m, CATFIX.mv[t]);
     return m;
   });
@@ -178,7 +179,7 @@
         : /ESオールスターズ|ドリームスターズ/.test(s.u)
           ? -1
           : s.solo
-            ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u]))
+            ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u.replace(/\s/g, "")]))
             : URANK(s.u) >= 0
               ? URANK(s.u)
               : 100,

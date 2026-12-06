@@ -281,9 +281,9 @@ Valkyrie>魅惑劇|Mémoire Antique|Eternal Weaving|Last Lament|今宵月の館�
 Crazy:B>RISKY VENUS|Be The Party Bee!|PARANOIA STREET|Helter-Spider|Foolish Alien|Noisy：Beep|Honeycomb Summer|UTAKATA DANCE FLOOR|Crazy Roulette|Crazy Anthem|ハニートラップ・マリアージュ|NA NA NA SUMMER NIGHT BeeAT|指先のアリアドネ
 UNDEAD>IMMORAL WORLD|Nightless World|Darkness 4|FORBIDDEN RAIN|DESTRUCTION ROAD|Wanderlust Sailing|Savage Love Affair|SWINGIN' PARONIRIA|Gate of the Abyss|Valentine Eve's Nightmare|Melody in the Dark|ハニーミルクはお好みで|罪の底|Resurrection of Soul|Sustain Memories|RAMBLING MOON
 Ra*bits>Dream Collection|野うさぎマーチ♪|メルティ♡キッチン|Love Ra*bits Party!!|Joyful×Box*|Milky Starry Charm|メイド・イン・トキメキ♪|ハレノヒSugar Wave|うさぎの森の音楽会|JUMPIN' LUCK BEAT|RaRaRa＊Station!|ヒカリスペクトル|FALLIN' LOVE=IT'S WONDERLAND|Love it Love it|パラレルメイズ|HAO♡RABI
-紅月>紅月いろは唄|夜空、然りとて鵲は|剣戟の舞|祭夜絵巻|百花繚乱、紅月夜|薄紅色の約束|LOUDEST BUGS|月下無双、紅の舞|斬 ―決意ノ刃―|夏鳥の詩 ―サマーバード―|金色千夜夢舞台|天翔KAGETSU|絲|月光奇譚|百花繚乱、紅月夜（2025 ver.）|炎纏焰踊千変万火
+紅月>紅月いろは唄|夜空、然りとて鵲は|剣戟の舞|祭夜絵巻|百花繚乱、紅月夜|薄紅色の約束|LOUDEST BUGS|月下無双、紅の舞|斬 ―決意ノ刃―|夏鳥の詩 ―サマーバード―|金色千夜夢舞台|絲|月光奇譚|百花繚乱、紅月夜（2025 ver.）|炎纏焰踊千変万火
 MELLOW DEAR US>BUBBLE GUM DANCE|Dear World|Mellow Addiction
-Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|We'll be "Knights"|Knights the Phantom Thief|Article of Faith|Fight for Judge|Voice of Sword|Secret Masquerade|Luminous Crown|Heart Collector|Or the Beautiful Golden Drop|Wonderful Happiness|Promise Swords|Castle of my Heart|Coruscate Breeze|Little Romance
+Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|Knights the Phantom Thief|Article of Faith|Fight for Judge|Voice of Sword|Secret Masquerade|Luminous Crown|Heart Collector|Or the Beautiful Golden Drop|Wonderful Happiness|Promise Swords|Castle of my Heart|Coruscate Breeze|Little Romance
 Switch>オモイノカケラ|Knockin' Fantasy|Galaxy Destiny|Temptation Magic|エメラルドプラネット|I "Witch" You A Happy Halloween!|イースター・カーニバル|Magic for your "Switch"|Romancing Cruise|Chocola-Tic After School|Brilliant Smile|A little bit UP!!|Wish upon a MUSIC!!|Switching Journey|Seven Days "Prismagic"
 MaM>Blooming World|君印 Be Ambitious!!|Festive!|愉快痛快 That's alright!|ハロウィン・ランデブー|ハンズクラフト|Light on the Orbit|HELLO, NEW YEAR!|ラスト・ページ
 Double Face>Stippling|=EYE=|No name yet|Bye-Bye Buddy|ネビュラ|Secret of Metropolis
@@ -291,7 +291,7 @@ Special for Princess!>ベリイ・ベリイ・スイート・ホワイト♡|メ
 全員曲>Walk with your smile|BRAND NEW STARS!!|BRIGHTEST STARS!!|Surprising Thanks!!|ONLY YOUR STARS!（10th Anniversary Mix）|FUSIONIC STARS!!|CALL YOUR NAME!!|One with One|LIMIT BREAK DREAMERS`;
 
 /* 楽曲（シャッフル・コラボほか）：曲名>歌唱|... */
-const SGX = `Midnight Butlers>XXVeil|LOCK YOUR GAZE>MODE／D|Sweet Sweet White Song>Branco|朧>みか・創・凛月・つむぎ|Genuine Revelation>旧fine|聖少年遊戯>旧Valkyrie|ムーンライトディスコ>月都スペクタクル|ハム太郎とっとこうた>Ra*bits × 流星隊|LEMON SQUASH CHEERS!>Crazy:B × 2wink|ハナニナレ！>Jin & Akiomi|Rainbow Stairway>Jin & Akiomi|プロローグのそのあとへ>Dream Diary|Crush of Judgment>ナイトキラーズ|Have you been naughty or nice？>Flambé|セイクリッド ルイン>鉄虎・敬人・斑・カンナ|フュージョン>DI:Verse|Deep into you>Neptu|辻風に吹かれて>MaM with team 牛若丸|Eccentric Party Night!!>五奇人|両片思いの交差点で、君にまた逢いたくて>Love∞Scramble|B100d Hunter>真・マヨイ・茨・燐音|Graceful Punishment>Cascade of…|パラダイム・リバーシ！>Puffy☆Bunny|（RE）PLAY>Eden × Trickstar|デートプランA to Z>√AtoZ|僕のウィーク・ポイント>SPRINT・ING!|Death Game Holic>デッドマンズ|ROCK ROAR>デッドマンズ|エンドレスヴィーデ>フラタニティ|スターライトパレード>fine × Knights|夜に駆ける>ALKALOID × Double Face|セツナDrops>TearS|Ai☆$!!>GODASH|喪失寓意 -LOST BALLADE->M∀N∀|堕天使たちの晩餐会>Ha/Lo|キセキ>Trickstar × Eden|PERFECTLY-IMPERFECT>UNDEAD × 紅月|ペルソナアビス>海底クイーンラビリンス|ポケットに宇宙>Ra*bits × Double Face|クマクマレスＱ>レスQベアズ|催花雨の片道切符>Lancetta|Stars' Ensemble!>夢ノ咲ドリームスターズ|Aisle, be with you>Ring.A.Bell|それは残像の消失点>null|青春Emergency>流星隊 × Knights|Fight Is Only Fate>下天衆|U.S.A.>Crazy:B × UNDEAD|瞬きSign☆>PIKAPIKA|勇侠青春謳>Valkyrie × 紅月|Ringing evil phone>EVIL NUM+|あんさんぶるトレーニング>STAR TRAINER|Twilight Pentagram>オルタード|Crossing×Heart>Trickstar × fine|君恋志願>瑠璃茉莉|らびゅ&ピース伝説>PM6:∞|SAKE OF LOVE>ALKALOID × Crazy:B|Noir Neige>La Mort|Artistic Partisan>ALKALOID × Valkyrie|Dawning Angels>fine-O|Life is so Dramatic!!>SCREEN10|Tell Your World>Switch × 2wink with 初音ミク＆鏡音リン・レン|フラジール>ALKALOID with 東雲彰人＆青柳冬弥|KING>Crazy:B with 天馬司＆神代類|CIVIL WAR>紅月 VS Crazy:B|Unbalanced Triangle>Knights VS Trickstar|The・プリティカルパレード♪>Special for Princess! VS Ra*bits|Stranger's Sun>MELLOW DEAR US VS Valkyrie|E.V.O.L.U.T.I.O.N.>ALKALOID VS Switch|狂怪ノ怨黙-キョウカイノエンモク->MaM VS fine|GET THE WIN>2wink VS 流星隊|Ludus Purgatorii>Eden VS UNDEAD|Majestic Magic>Switch × Eden|FIST OF SOUL>舞闘会|Heart aid Cafeteria>BLEND+|It's (k)not lov?>B・O・W|BUKUBU NEW STARS!!>バンド『BkuB』|あんさんぶる体操!!>Jin & Akiomi|SCAB>大神晃牙|ESCAPE>伏見弓弦|桜色のクレーム>桜河こはく|ステップアップ進化論>仙石忍|Smiling Flower's Season!>春川宙|I believe "My Confidence">衣更真緒|Far Away Song>乙狩アドニス|ポラリスになりたい>葵ゆうた|世界の片隅から君へ>風早巽|STILL FLAME>朔間零|旅するユリシス>深海奏汰|Noble Breath>巴日和|Poison Ribbon>ユメ|Spicy Smoothie>椎名ニキ|ボクはキャンディポット>ライカ|エヴリシング・エヴリウェア！>天満光`;
+const SGX = `Midnight Butlers>XXVeil|LOCK YOUR GAZE>MODE／D|Sweet Sweet White Song>Branco|朧>みか・創・凛月・つむぎ|Genuine Revelation>旧fine|聖少年遊戯>旧Valkyrie|ムーンライトディスコ>月都スペクタクル|ハム太郎とっとこうた>Ra*bits × 流星隊|LEMON SQUASH CHEERS!>Crazy:B × 2wink|ハナニナレ！>Jin & Akiomi|Rainbow Stairway>Jin & Akiomi|プロローグのそのあとへ>Dream Diary|Crush of Judgment>ナイトキラーズ|Have you been naughty or nice？>Flambé|セイクリッド ルイン>鉄虎・敬人・斑・カンナ|フュージョン>DI:Verse|Deep into you>Neptu|辻風に吹かれて>MaM with team 牛若丸|Eccentric Party Night!!>五奇人|両片思いの交差点で、君にまた逢いたくて>Love∞Scramble|B100d Hunter>真・マヨイ・茨・燐音|Graceful Punishment>Cascade of…|パラダイム・リバーシ！>Puffy☆Bunny|（RE）PLAY>Eden × Trickstar|デートプランA to Z>√AtoZ|僕のウィーク・ポイント>SPRINT・ING!|Death Game Holic>デッドマンズ|ROCK ROAR>デッドマンズ|エンドレスヴィーデ>フラタニティ|スターライトパレード>fine × Knights|夜に駆ける>ALKALOID × Double Face|セツナDrops>TearS|Ai☆$!!>GODASH|喪失寓意 -LOST BALLADE->M∀N∀|堕天使たちの晩餐会>Ha/Lo|キセキ>Trickstar × Eden|PERFECTLY-IMPERFECT>UNDEAD × 紅月|ペルソナアビス>海底クイーンラビリンス|ポケットに宇宙>Ra*bits × Double Face|クマクマレスＱ>レスQベアズ|催花雨の片道切符>Lancetta|Stars' Ensemble!>夢ノ咲ドリームスターズ|Aisle, be with you>Ring.A.Bell|それは残像の消失点>null|青春Emergency>流星隊 × Knights|Fight Is Only Fate>下天衆|U.S.A.>Crazy:B × UNDEAD|瞬きSign☆>PIKAPIKA|勇侠青春謳>Valkyrie × 紅月|Ringing evil phone>EVIL NUM+|あんさんぶるトレーニング>STAR TRAINER|Twilight Pentagram>オルタード|Crossing×Heart>Trickstar × fine|君恋志願>瑠璃茉莉|らびゅ&ピース伝説>PM6:∞|SAKE OF LOVE>ALKALOID × Crazy:B|Noir Neige>La Mort|Artistic Partisan>ALKALOID × Valkyrie|Dawning Angels>fine-O|Life is so Dramatic!!>SCREEN10|Tell Your World>Switch × 2wink with 初音ミク＆鏡音リン・レン|フラジール>ALKALOID with 東雲彰人＆青柳冬弥|KING>Crazy:B with 天馬司＆神代類|CIVIL WAR>紅月 VS Crazy:B|Unbalanced Triangle>Knights VS Trickstar|The・プリティカルパレード♪>Special for Princess! VS Ra*bits|Stranger's Sun>MELLOW DEAR US VS Valkyrie|E.V.O.L.U.T.I.O.N.>ALKALOID VS Switch|狂怪ノ怨黙-キョウカイノエンモク->MaM VS fine|GET THE WIN>2wink VS 流星隊|Ludus Purgatorii>Eden VS UNDEAD|Majestic Magic>Switch × Eden|FIST OF SOUL>舞闘会|Heart aid Cafeteria>BLEND+|It's (k)not lov?>B・O・W|BUKUBU NEW STARS!!>バンド『BkuB』|あんさんぶる体操!!>Jin & Akiomi|SCAB>大神 晃牙|ESCAPE>伏見 弓弦|桜色のクレーム>桜河 こはく|ステップアップ進化論>仙石 忍|Smiling Flower's Season!>春川 宙|I believe "My Confidence">衣更 真緒|Far Away Song>乙狩 アドニス|ポラリスになりたい>葵 ゆうた|世界の片隅から君へ>風早 巽|STILL FLAME>朔間 零|旅するユリシス>深海 奏汰|Noble Breath>巴 日和|Poison Ribbon>ユメ|Spicy Smoothie>椎名 ニキ|ボクはキャンディポット>ライカ|エヴリシング・エヴリウェア！>天満 光|天翔KAGETSU>紅月（with 滝維吹）|We'll be "Knights">Knights（レオ・泉）with 凛月・嵐`;
 
 /* MV：曲名>歌唱 */
 const MVRAW = `BRAND NEW STARS!!>ESオールスターズ
@@ -596,22 +596,22 @@ BUKUBU NEW STARS!!>バンド『BkuB』
 Rainbow Stairway>Jin & Akiomi
 あんさんぶる体操!!>Jin & Akiomi
 ハナニナレ！>Jin & Akiomi
-SCAB>大神晃牙
-ESCAPE>伏見弓弦
-桜色のクレーム>桜河こはく
-ステップアップ進化論>仙石忍
-Smiling Flower's Season!>春川宙
-I believe "My Confidence">衣更真緒
-Far Away Song>乙狩アドニス
-ポラリスになりたい>葵ゆうた
-世界の片隅から君へ>風早巽
-STILL FLAME>朔間零
-旅するユリシス>深海奏汰
-Noble Breath>巴日和
+SCAB>大神 晃牙
+ESCAPE>伏見 弓弦
+桜色のクレーム>桜河 こはく
+ステップアップ進化論>仙石 忍
+Smiling Flower's Season!>春川 宙
+I believe "My Confidence">衣更 真緒
+Far Away Song>乙狩 アドニス
+ポラリスになりたい>葵 ゆうた
+世界の片隅から君へ>風早 巽
+STILL FLAME>朔間 零
+旅するユリシス>深海 奏汰
+Noble Breath>巴 日和
 Poison Ribbon>ユメ
-Spicy Smoothie>椎名ニキ
+Spicy Smoothie>椎名 ニキ
 ボクはキャンディポット>ライカ
-エヴリシング・エヴリウェア！>天満光`;
+エヴリシング・エヴリウェア！>天満 光`;
 
 /* ストーリー（メイン・追憶）：タイトル|種別 */
 const STRAW = `メインストーリー第一部（!）|メインストーリー
@@ -1724,5 +1724,5 @@ const UCOL = {
 /* 区分の手動指定（歌唱に with などが付いていても、このユニットとして並べる。"シャッフル" はシャッフル・コラボ・その他へ） */
 const CATFIX = {
   mv: { 天翔KAGETSU: "紅月", 辻風に吹かれて: "MaM" },
-  song: { 辻風に吹かれて: "MaM", 'We\'ll be "Knights"': "シャッフル" },
+  song: { 辻風に吹かれて: "MaM", 天翔KAGETSU: "紅月", 'We\'ll be "Knights"': "シャッフル" },
 };
