@@ -1,0 +1,1536 @@
+/* ES履歴書メーカー 動作 */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const nk = (s) =>
+    String(s || "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/\s+/g, "");
+  const pad = (n) => String(n).padStart(2, "0");
+  const D = new Date(),
+    NOW = `${D.getFullYear()}-${pad(D.getMonth() + 1)}`;
+  const TODAY = `${D.getFullYear()}年${D.getMonth() + 1}月${D.getDate()}日現在`;
+
+  /* ---- アイドル ---- */
+  const CH = {};
+  const GROUPS = CHG.map(([u, s]) => ({
+    u,
+    m: s.split(",").map((x) => {
+      const [f, k] = x.split(":");
+      CH[k] = { f, u, k };
+      return k;
+    }),
+  }));
+
+  /* ---- 公演 ---- */
+  const LIVES = LIVE_RAW.map(([id, c, t, d, x]) => ({ id, c, t, d, x: !!x }));
+
+  /* ---- アプリイベント（!!）: 開始日|名前|☆5アイドル|ユニット ---- */
+  const EVS = EVRAW.split("\n").map((l, i) => {
+    const [d, n, ids, us] = l.split("|");
+    const id = ids ? ids.split(" ").filter(Boolean) : [];
+    const u = new Set(us ? us.split(",") : []);
+    id.forEach((k) => CH[k] && u.add(CH[k].u));
+    return { i, k: "e" + i, d, ym: d.slice(0, 7), n, ids: id, us: [...u], s: nk(n) };
+  });
+  const EVM = Object.fromEntries(EVS.map((e) => [e.k, e]));
+
+  /* ---- 楽曲 ---- */
+  const SONGS = [];
+  SGRAW.split("\n").forEach((l) => {
+    const [u, ts] = l.split(">");
+    ts.split("|").forEach((t) => SONGS.push({ t, u }));
+  });
+  SGX.split("|").forEach((p) => {
+    const [t, u] = p.split(">");
+    SONGS.push({ t, u, x: 1 });
+  });
+  SONGS.forEach((s) => (s.s = nk(s.t + " " + s.u)));
+  /* 並び順：全員 → ユニット（公式サイト順）→ シャッフル・コラボ → ソロ。各グループ内は新しい順 */
+  const URANK = (u) => {
+    const i = UNITS.indexOf(u);
+    if (i >= 0) return i;
+    const m = /^(Adam|Eve)（Eden）$/.test(u || "");
+    return m ? UNITS.indexOf("Eden") : -9;
+  };
+  const GL = (r) =>
+    r === -3
+      ? "メインストーリー"
+      : r === -2
+        ? "追憶"
+        : r === -1
+          ? "全員"
+          : r === 100
+            ? "シャッフル・コラボ・その他"
+            : r >= 200
+              ? "ソロ（" + UNITS[r - 200] + "）"
+              : UNITS[r];
+  function ordr(arr, rk) {
+    arr.forEach((s, i) => {
+      s._i = i;
+      s._r = rk(s);
+      s.g = GL(s._r);
+    });
+    arr.sort((a, b) => a._r - b._r || b._i - a._i);
+    return arr;
+  }
+  ordr(SONGS, (s) => (s.u === "全員曲" ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100));
+
+  /* ---- MV（楽曲当てゲームの収録データより、MVのある曲） ---- */
+  const STORIES = [
+    ...STRAW.split("\n").map((l) => {
+      const [t, c] = l.split("|");
+      return { t, u: c, cat: c, s: nk(t) };
+    }),
+    ...EVS.map((e) => ({
+      t: e.n,
+      u: e.us.join("・"),
+      d: e.d.slice(0, 7).replace("-", "."),
+      cat: "イベント",
+      us: e.us,
+      s: e.s,
+    })),
+  ];
+  ordr(STORIES, (s) =>
+    s.cat === "メインストーリー"
+      ? -3
+      : s.cat === "追憶"
+        ? -2
+        : s.us.length === 1 && URANK(s.us[0]) >= 0
+          ? URANK(s.us[0])
+          : 100,
+  );
+  STORIES.forEach((s) => {
+    if (s._r < -1) s._i = -s._i;
+  });
+  STORIES.sort((a, b) => a._r - b._r || b._i - a._i);
+  /* ---- ☆5カード・衣装（Music攻略wikiより） ---- */
+  const FK = {};
+  Object.values(CH).forEach((c) => (FK[c.f] = c.k));
+  const CARDS = CARDRAW.split("\n").map((l) => {
+    const [d, t, f] = l.split("|");
+    const k = FK[f] || "";
+    return {
+      t: `［${t}］${f}`,
+      u: "",
+      d: `20${d.slice(0, 2)}.${d.slice(2, 4)}.${d.slice(4, 6)}`,
+      ids: k ? [k] : [],
+      s: nk(t + f),
+    };
+  });
+  const COSS = COSRAW.split("\n").map((l) => {
+    const [t, m] = l.split("|");
+    const all = m === "ALL";
+    const ids = all ? [] : m.split(" ");
+    const u = all ? "全員" : ids.length > 6 ? ids.slice(0, 6).join("・") + " ほか" : ids.join("・");
+    return { t, u, ids, all, s: nk(t + " " + u) };
+  });
+  const SOLO = new Set(Object.values(CH).map((c) => c.f.replace(/\s/g, "")));
+  const MVS = MVRAW.split("\n").map((l) => {
+    const [t, u] = l.split(">");
+    const x = !UNITS.includes(u) && u !== "ESオールスターズ" && !/^(Adam|Eve)（Eden）$/.test(u);
+    return { t, u, x, solo: SOLO.has(u), s: nk(t + " " + u) };
+  });
+  const SOLOU = {};
+  Object.values(CH).forEach((c) => (SOLOU[c.f.replace(/\s/g, "")] = c.u));
+  ordr(MVS, (s) =>
+    /ESオールスターズ|ドリームスターズ/.test(s.u)
+      ? -1
+      : s.solo
+        ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u]))
+        : URANK(s.u) >= 0
+          ? URANK(s.u)
+          : 100,
+  );
+  ordr(CARDS, (s) => {
+    const k = s.ids[0];
+    return k && CH[k] && UNITS.indexOf(CH[k].u) >= 0 ? UNITS.indexOf(CH[k].u) : 100;
+  });
+  const CHORD = {};
+  GROUPS.forEach((g) => g.m.forEach((k, j) => (CHORD[k] = j)));
+  COSS.forEach((s, i) => {
+    s._i = i;
+    s._c = s.ids.length === 1 && CHORD[s.ids[0]] != null ? CHORD[s.ids[0]] : 0;
+    const us = [...new Set(s.ids.map((k) => CH[k] && CH[k].u))];
+    const ui = us.length === 1 ? UNITS.indexOf(us[0]) : -1;
+    if (s.all) {
+      s._p = 3;
+      s._u = 0;
+      s.g = "全員";
+    } else if (s.ids.length === 1) {
+      s._p = 0;
+      s._u = ui < 0 ? 99 : ui;
+      s.g = "1人（" + (ui < 0 ? (CH[s.ids[0]] ? CH[s.ids[0]].u : "その他") : UNITS[ui]) + "）";
+    } else if (ui >= 0) {
+      s._p = 1;
+      s._u = ui;
+      s.g = "ユニット（" + UNITS[ui] + "）";
+    } else {
+      s._p = 2;
+      s._u = 0;
+      s.g = "複数ユニット・シャッフル";
+    }
+  });
+  COSS.sort((a, b) => a._p - b._p || a._u - b._u || a._c - b._c || b._i - a._i);
+
+  /* ---- 状態 ---- */
+  const colOf = () => S.col || (S.top && CH[S.top] && UCOL[CH[S.top].u] ? UCOL[CH[S.top].u][0] : "#962828");
+  const blank = () => ({
+    nm: "",
+    ac: "",
+    accts: [],
+    ph: "",
+    col: "",
+    top: "",
+    others: [],
+    units: [],
+    inst: "",
+    hama: "",
+    lives: [],
+    lc: [],
+    evs: [],
+    songs: [],
+    mvs: [],
+    sts: [],
+    msg: "",
+    why: "",
+    ver: "",
+    plh: "",
+    plm: "",
+    dotan: "",
+    nui: "",
+    acs: "",
+    fam: "",
+    lic: [],
+    cos: [],
+    card: [],
+    offCats: [],
+    topTxt: "",
+    othersF: [],
+    unitsF: [],
+    lay: "auto",
+  });
+  let S = blank();
+  try {
+    const v = JSON.parse(localStorage.getItem("esRireki1") || "null");
+    if (v) S = Object.assign(blank(), v);
+  } catch (e) {}
+  let svT;
+  const save = () => {
+    clearTimeout(svT);
+    svT = setTimeout(() => {
+      try {
+        localStorage.setItem("esRireki1", JSON.stringify(S));
+      } catch (e) {
+        try {
+          const strip = (a) => a.map((m) => ({ t: m.t, u: m.u }));
+          const c = Object.assign({}, S, { ph: "", mvs: strip(S.mvs), cos: strip(S.cos), card: strip(S.card) });
+          localStorage.setItem("esRireki1", JSON.stringify(c));
+        } catch (_) {}
+      }
+    }, 300);
+  };
+
+  /* ---- 年月ピッカー ---- */
+  const YEARS = [];
+  for (let y = D.getFullYear(); y >= 2015; y--) YEARS.push(y);
+  function ym(host, val, onch) {
+    const [y, m] = (val || "").split("-");
+    host.innerHTML = `<select aria-label="年"><option value="">年</option>${YEARS.map((v) => `<option ${+y === v ? "selected" : ""}>${v}</option>`).join("")}</select><select aria-label="月"><option value="">月</option>${[...Array(12)].map((_, i) => `<option value="${i + 1}" ${+m === i + 1 ? "selected" : ""}>${i + 1}月</option>`).join("")}</select>`;
+    const [a, b] = host.querySelectorAll("select");
+    const f = () => onch(a.value ? `${a.value}-${pad(b.value || 1)}` : "");
+    a.onchange = f;
+    b.onchange = f;
+    host.get = () => (a.value ? `${a.value}-${pad(b.value || 1)}` : "");
+    host.clear = () => {
+      a.value = "";
+      b.value = "";
+    };
+  }
+  const fmtYM = (v) => {
+    if (!v) return "";
+    const [y, m] = v.split("-");
+    return `${y}年${+m}月`;
+  };
+
+  /* ---- プロフィール ---- */
+  $("#nm").value = S.nm;
+  $("#msg").value = S.msg;
+  $("#nm").oninput = (e) => {
+    S.nm = e.target.value;
+    upd();
+  };
+  const SVS = ["X", "Instagram", "TikTok", "Threads", "Bluesky", "YouTube", "pixiv", "その他"];
+  const drawAc = () => {
+    $("#accts").innerHTML = S.accts
+      .map(
+        (a, i) =>
+          `<div class="acr"><select data-as="${i}" aria-label="サービス">${SVS.map((v) => `<option ${a.sv === v ? "selected" : ""}>${v}</option>`).join("")}</select><input type="text" data-ai="${i}" maxlength="30" value="${esc(a.id)}" placeholder="例：@enstars_ss"><button class="x" type="button" data-ax="${i}" aria-label="削除">×</button></div>`,
+      )
+      .join("");
+    $("#acadd").hidden = S.accts.length >= 4;
+  };
+  $("#acadd").onclick = () => {
+    if (S.accts.length < 4) {
+      S.accts.push({ sv: S.accts.length ? "Instagram" : "X", id: "" });
+      drawAc();
+      upd();
+    }
+  };
+  $("#accts").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.ai != null) {
+      S.accts[+t.dataset.ai].id = t.value;
+      upd();
+    }
+  });
+  $("#accts").addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset.as != null) {
+      S.accts[+t.dataset.as].sv = t.value;
+      upd();
+    }
+  });
+  $("#accts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ax]");
+    if (b) {
+      S.accts.splice(+b.dataset.ax, 1);
+      drawAc();
+      upd();
+    }
+  });
+  if (!S.accts.length) S.accts = [{ sv: "X", id: "" }];
+  drawAc();
+  $("#msg").oninput = (e) => {
+    S.msg = e.target.value;
+    upd();
+  };
+  if (!S.accts.length && S.ac) S.accts = [{ sv: "X", id: S.ac }];
+  if (S.col && !Object.values(UCOL).some((c) => c[0] === S.col)) S.col = "";
+  const drawSw = () => {
+    const cur = colOf();
+    $("#sw").innerHTML = Object.entries(UCOL)
+      .map(
+        ([u, c]) =>
+          `<button type="button" class="swd" data-c="${c[0]}" title="${esc(u)}" aria-label="${esc(u)}" aria-pressed="${cur === c[0]}" style="background:${c[0]}"></button>`,
+      )
+      .join("");
+  };
+  drawSw();
+  $("#sw").onclick = (e) => {
+    const b = e.target.closest("[data-c]");
+    if (!b) return;
+    S.col = b.dataset.c;
+    drawSw();
+    upd();
+  };
+  $("#ph").onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(1, 600 / Math.max(im.width, im.height));
+        c.width = im.width * sc;
+        c.height = im.height * sc;
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        S.ph = c.toDataURL("image/jpeg", 0.88);
+        upd();
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  $("#phx").onclick = () => {
+    S.ph = "";
+    $("#ph").value = "";
+    upd();
+  };
+
+  /* ---- 推し ---- */
+  $("#top").innerHTML =
+    '<option value="">選んでください</option><option value="__all" ' +
+    (S.top === "__all" ? "selected" : "") +
+    '>みんな大好き</option><option value="__free" ' +
+    (S.top === "__free" ? "selected" : "") +
+    ">自由に入力する</option>" +
+    GROUPS.map(
+      (g) =>
+        `<optgroup label="${esc(g.u)}">${g.m.map((k) => `<option value="${esc(k)}" ${S.top === k ? "selected" : ""}>${esc(CH[k].f)}</option>`).join("")}</optgroup>`,
+    ).join("");
+  const showTopF = () => {
+    $("#topf").style.display = S.top === "__free" ? "" : "none";
+    $("#topf").value = S.topTxt || "";
+  };
+  showTopF();
+  $("#topf").oninput = (e) => {
+    S.topTxt = e.target.value;
+    upd();
+  };
+  $("#top").onchange = (e) => {
+    S.top = e.target.value;
+    showTopF();
+    if (S.top === "__free") $("#topf").focus();
+    setTimeout(drawSw);
+    S.others = S.others.filter((k) => k !== S.top);
+    drawOthers();
+    upd();
+    drawEvList();
+  };
+  function drawOthers() {
+    $("#others").innerHTML = GROUPS.map(
+      (g) =>
+        `<div class="grp">${esc(g.u)}</div><div class="chips">${g.m
+          .filter((k) => k !== S.top)
+          .map(
+            (k) =>
+              `<button type="button" class="chip" data-o="${esc(k)}" aria-pressed="${S.others.includes(k)}">${esc(CH[k].f)}</button>`,
+          )
+          .join("")}</div>`,
+    ).join("");
+  }
+  drawOthers();
+  function drawUF() {
+    $("#ufl").innerHTML = S.unitsF
+      .map(
+        (t, i) =>
+          `<button type="button" class="chip" aria-pressed="true" data-ufx="${i}" aria-label="${esc(t)}を外す">${esc(t)} ×</button>`,
+      )
+      .join("");
+  }
+  drawUF();
+  const addUF = () => {
+    const v = $("#ufn").value.trim();
+    if (!v || S.unitsF.includes(v)) return;
+    S.unitsF.push(v);
+    $("#ufn").value = "";
+    drawUF();
+    upd();
+  };
+  $("#ufa").onclick = addUF;
+  $("#ufn").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      addUF();
+    }
+  };
+  $("#ufl").onclick = (e) => {
+    const b = e.target.closest("[data-ufx]");
+    if (!b) return;
+    S.unitsF.splice(+b.dataset.ufx, 1);
+    drawUF();
+    upd();
+  };
+  function drawOF() {
+    $("#ofl").innerHTML = S.othersF
+      .map(
+        (t, i) =>
+          `<button type="button" class="chip" aria-pressed="true" data-ofx="${i}" aria-label="${esc(t)}を外す">${esc(t)} ×</button>`,
+      )
+      .join("");
+  }
+  drawOF();
+  const addOF = () => {
+    const v = $("#ofn").value.trim();
+    if (!v || S.othersF.includes(v)) return;
+    S.othersF.push(v);
+    $("#ofn").value = "";
+    drawOF();
+    upd();
+  };
+  $("#ofa").onclick = addOF;
+  $("#ofn").onkeydown = (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      addOF();
+    }
+  };
+  $("#ofl").onclick = (e) => {
+    const b = e.target.closest("[data-ofx]");
+    if (!b) return;
+    S.othersF.splice(+b.dataset.ofx, 1);
+    drawOF();
+    upd();
+  };
+  $("#others").onclick = (e) => {
+    const b = e.target.closest("[data-o]");
+    if (!b) return;
+    const k = b.dataset.o;
+    S.others = S.others.includes(k) ? S.others.filter((x) => x !== k) : [...S.others, k];
+    b.setAttribute("aria-pressed", S.others.includes(k));
+    upd();
+  };
+  $("#units").innerHTML = UNITS.map(
+    (u) =>
+      `<button type="button" class="chip" data-u="${esc(u)}" aria-pressed="${S.units.includes(u)}">${esc(u)}</button>`,
+  ).join("");
+  $("#units").onclick = (e) => {
+    const b = e.target.closest("[data-u]");
+    if (!b) return;
+    const u = b.dataset.u;
+    S.units = S.units.includes(u) ? S.units.filter((x) => x !== u) : [...S.units, u];
+    b.setAttribute("aria-pressed", S.units.includes(u));
+    upd();
+  };
+
+  /* ---- 沿革 ---- */
+  ym($("#inst"), S.inst, (v) => {
+    S.inst = v;
+    upd();
+  });
+  ym($("#hama"), S.hama, (v) => {
+    S.hama = v;
+    drawLives();
+    upd();
+    drawEvList();
+  });
+
+  /* ---- 参戦 ---- */
+  const nextYM = (v) => {
+    if (!v) return "";
+    let [y, m] = v.split("-").map(Number);
+    m++;
+    if (m > 12) {
+      m = 1;
+      y++;
+    }
+    return `${y}-${pad(m)}`;
+  };
+  function liveStat() {
+    const from = S.hama ? nextYM(S.hama) : "0000";
+    const pool = LIVES.filter((l) => !l.x && !S.offCats.includes(l.c) && l.d >= from && l.d <= NOW);
+    const cats = {};
+    CATS.forEach((c) => (cats[c] = { a: 0, t: 0 }));
+    let a = 0;
+    pool.forEach((l) => {
+      const h = S.lives.includes(l.id);
+      cats[l.c].t++;
+      if (h) {
+        a++;
+        cats[l.c].a++;
+      }
+    });
+    let t = pool.length;
+    S.lc.forEach((c) => {
+      if (!c.d || (c.d >= from && c.d <= NOW)) {
+        a++;
+        t++;
+      }
+    });
+    return { a, t, p: t ? Math.round((a / t) * 100) : 0, cats };
+  }
+  const LORD = LIVES.map((l, i) => ({ l, i }))
+    .sort((a, b) => CATS.indexOf(a.l.c) - CATS.indexOf(b.l.c) || (a.l.d < b.l.d ? 1 : a.l.d > b.l.d ? -1 : b.i - a.i))
+    .map((x) => x.l);
+  const ldt = (d) => d.replace("-", ".").replace(".0", ".");
+  function drawLives() {
+    $("#lcat").innerHTML = CATS.map(
+      (c) =>
+        `<button type="button" class="chip" data-cat="${c}" aria-pressed="${!S.offCats.includes(c)}">${c}</button>`,
+    ).join("");
+    const sel = $("#lu").value;
+    $("#lu").innerHTML =
+      '<option value="">カテゴリ（すべて）</option>' +
+      CATS.filter((c) => !S.offCats.includes(c))
+        .map((c) => `<option ${sel === c ? "selected" : ""}>${c}</option>`)
+        .join("");
+    const q = nk($("#lq").value),
+      u = $("#lu").value;
+    const r = LORD.filter(
+      (l) => !l.x && !S.offCats.includes(l.c) && (!u || l.c === u) && (!q || nk(l.c + l.t).includes(q)),
+    );
+    $("#lcnt").textContent = `${r.length}件`;
+    $("#llist").innerHTML = r.length
+      ? r
+          .map((l, i, a) => {
+            const hd = i === 0 || a[i - 1].c !== l.c ? `<div class="lg">${esc(l.c)}</div>` : "";
+            const on = S.lives.includes(l.id);
+            return (
+              hd +
+              `<div class="it"><div class="nm">${esc(l.t)}<small>${ldt(l.d)}${l.d > NOW ? "　予定" : ""}</small></div><button class="btn sm${on ? "" : " pri"}" type="button" data-la="${l.id}">${on ? "追加済み" : "追加"}</button></div>`
+            );
+          })
+          .join("")
+      : '<div class="empty">見つかりませんでした。下の欄から自由に追加できます。</div>';
+    const P = LIVES.filter((l) => S.lives.includes(l.id) && !S.offCats.includes(l.c)).sort((a, b) =>
+      a.d < b.d ? -1 : 1,
+    );
+    $("#lpick").innerHTML = P.map(
+      (l) =>
+        `<div class="pk"><div class="nm"><span class="tagc">${esc(l.c)}</span>${esc(l.t)}<small style="color:var(--mut)"> ${ldt(l.d)}</small></div><button class="x" type="button" data-lr="${l.id}" aria-label="削除">×</button></div>`,
+    ).join("");
+    drawLM();
+  }
+  function liveTitle(s) {
+    if (!s.t) return "";
+    const p = s.p;
+    return p >= 80
+      ? "あんスタのすべてを見届けるガチ勢"
+      : p >= 50
+        ? "あんスタ丸ごと楽しむ常連さん"
+        : p >= 40
+          ? "気づけばけっこう通ってる勢"
+          : p >= 20
+            ? "ここぞの晴れ舞台は見届ける勢"
+            : p > 0
+              ? "自分のペースでのんびり楽しむ勢"
+              : "これからの初参戦が楽しみな勢";
+  }
+  function drawLM() {
+    const s = liveStat();
+    $("#lm").innerHTML =
+      `<strong>${s.t ? s.p + "%" : "—"}</strong><div>ハマってからの参戦率${S.hama ? "（" + fmtYM(nextYM(S.hama)) + "〜）" : "（ハマった時期が未入力のため全期間）"}<br>${s.a}／${s.t}公演${s.t ? '　称号：<b style="color:var(--acc)">' + liveTitle(s) + "</b>" : ""}<div class="bar"><i style="width:${s.p}%"></i></div></div>`;
+  }
+  $("#lcat").onclick = (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    const c = b.dataset.cat;
+    S.offCats = S.offCats.includes(c) ? S.offCats.filter((x) => x !== c) : [...S.offCats, c];
+    drawLives();
+    upd();
+  };
+  $("#lq").oninput = drawLives;
+  $("#lu").onchange = drawLives;
+  $("#llist").onclick = (e) => {
+    const b = e.target.closest("[data-la]");
+    if (!b) return;
+    const id = b.dataset.la;
+    S.lives = S.lives.includes(id) ? S.lives.filter((x) => x !== id) : [...S.lives, id];
+    drawLives();
+    upd();
+  };
+  $("#lpick").onclick = (e) => {
+    const b = e.target.closest("[data-lr]");
+    if (!b) return;
+    S.lives = S.lives.filter((x) => x !== b.dataset.lr);
+    drawLives();
+    upd();
+  };
+  ym($("#lcd"), "", () => {});
+  function drawLC() {
+    $("#lcl").innerHTML = S.lc
+      .map(
+        (c, i) =>
+          `<div class="pk"><div class="nm">${esc(c.n)}<small style="color:var(--mut)"> ${esc(fmtYM(c.d))}</small></div><button class="x" type="button" data-lx="${i}" aria-label="削除">×</button></div>`,
+      )
+      .join("");
+  }
+  $("#lca").onclick = () => {
+    const n = $("#lcn").value.trim();
+    if (!n) return;
+    S.lc.push({ n, d: $("#lcd").get() });
+    $("#lcn").value = "";
+    $("#lcd").clear();
+    drawLC();
+    drawLM();
+    upd();
+  };
+  $("#lcl").onclick = (e) => {
+    const b = e.target.closest("[data-lx]");
+    if (!b) return;
+    S.lc.splice(+b.dataset.lx, 1);
+    drawLC();
+    drawLM();
+    upd();
+  };
+
+  /* ---- イベント ---- */
+  $("#eu").innerHTML =
+    '<option value="">ユニット（すべて）</option>' +
+    UNITS.filter((u) => u !== "Double Face")
+      .map((u) => `<option>${esc(u)}</option>`)
+      .join("");
+  $("#ec").innerHTML =
+    '<option value="">☆5のアイドル</option>' +
+    GROUPS.filter((g) => g.u !== "先生ほか")
+      .map(
+        (g) =>
+          `<optgroup label="${esc(g.u)}">${g.m.map((k) => `<option value="${esc(k)}">${esc(CH[k].f)}</option>`).join("")}</optgroup>`,
+      )
+      .join("");
+  const evName = (k) => (k.startsWith("c") ? null : EVM[k]);
+  function topStat() {
+    if (!S.top || !CH[S.top]) return null;
+    const from = S.hama ? nextYM(S.hama) : "0000";
+    const pool = EVS.filter((e) => e.ids.includes(S.top) && e.ym >= from && e.ym <= NOW);
+    const got = pool.filter((e) => S.evs.some((x) => x.k === e.k));
+    const st = got.reduce((a, e) => a + (S.evs.find((x) => x.k === e.k).n || 0), 0);
+    return { a: got.length, t: pool.length, p: pool.length ? Math.round((got.length / pool.length) * 100) : 0, st };
+  }
+  function drawEM() {
+    const s = topStat();
+    const tot = S.evs.reduce((a, x) => a + (x.n || 0), 0);
+    $("#em").innerHTML = s
+      ? `<strong>${s.t ? s.p + "%" : "—"}</strong><div>${esc(CH[S.top].f)}が☆5のイベントの走破率（${S.hama ? "ハマってから" : "これまで"}）<br>${s.a}／${s.t}イベント・追加済み ${S.evs.length}イベント<div class="bar"><i style="width:${s.p}%"></i></div></div>`
+      : `<strong>—</strong><div>最推しを選ぶと、最推しが☆5のイベントの走破率が出ます<br>追加済み ${S.evs.length}イベント</div>`;
+  }
+  function drawEvList() {
+    const q = nk($("#eq").value),
+      u = $("#eu").value,
+      c = $("#ec").value,
+      h = $("#eh").checked && S.hama;
+    let r = EVS.filter(
+      (e) =>
+        (!q || e.s.includes(q)) &&
+        (!u || e.us.includes(u)) &&
+        (!c || e.ids.includes(c)) &&
+        (!h || e.ym >= nextYM(S.hama)),
+    );
+    r = r.slice().reverse();
+    const fl = !!(q || u || c || h);
+    if (!fl) {
+      const d = new Date();
+      const y1 = `${d.getFullYear() - 1}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      r = r.filter((e) => e.ym >= y1);
+    }
+    $("#ecnt").textContent = fl ? `${r.length}件` : `直近1年の${r.length}件（絞り込むと全期間から探せます）`;
+    $("#elist").innerHTML = r.length
+      ? r
+          .map((e) => {
+            const on = S.evs.some((x) => x.k === e.k);
+            return `<div class="it"><div class="nm">${esc(e.n)}<small>${e.d.replace(/-/g, ".")}　${e.ids.length ? "☆5 " + e.ids.map((k) => esc(k)).join("・") : ""}${e.us.length && !e.ids.length ? esc(e.us.join("・")) : ""}</small></div><button class="btn sm${on ? "" : " pri"}" type="button" data-ea="${e.k}">${on ? "追加済み" : "追加"}</button></div>`;
+          })
+          .join("")
+      : '<div class="empty">見つかりませんでした。下の欄から自由に追加できます。</div>';
+    drawEM();
+  }
+  function drawPick() {
+    const L = S.evs
+      .map((x) => {
+        const e = evName(x.k);
+        return { x, n: e ? e.n : x.name, d: e ? e.d : x.d || "" };
+      })
+      .sort((a, b) => (a.d < b.d ? -1 : 1));
+    $("#epick").innerHTML = L.length
+      ? L.map(
+          ({ x, n, d }) =>
+            `<div class="pk"><div class="nm">${esc(n)}<small style="color:var(--mut)"> ${esc(d.slice(0, 7).replace("-", "."))}</small></div><button class="x" type="button" data-ex="${x.k}" aria-label="削除">×</button></div>`,
+        ).join("")
+      : "";
+  }
+  ["eq", "eu", "ec", "eh"].forEach((id) => $("#" + id).addEventListener(id === "eq" ? "input" : "change", drawEvList));
+  $("#elist").onclick = (e) => {
+    const b = e.target.closest("[data-ea]");
+    if (!b) return;
+    const k = b.dataset.ea;
+    if (S.evs.some((x) => x.k === k)) S.evs = S.evs.filter((x) => x.k !== k);
+    else S.evs.push({ k, n: 1 });
+    drawEvList();
+    drawPick();
+    upd();
+  };
+  $("#epick").onclick = (e) => {
+    const s = e.target.closest("[data-es]");
+    if (s) {
+      const it = S.evs.find((x) => x.k === s.dataset.es);
+      if (it) {
+        const n = +s.dataset.n;
+        it.n = it.n === n ? 0 : n;
+      }
+      drawPick();
+      drawEM();
+      upd();
+      return;
+    }
+    const x = e.target.closest("[data-ex]");
+    if (x) {
+      S.evs = S.evs.filter((v) => v.k !== x.dataset.ex);
+      drawPick();
+      drawEvList();
+      upd();
+    }
+  };
+  ym($("#ecd"), "", () => {});
+  $("#eca").onclick = () => {
+    const n = $("#ecn").value.trim();
+    if (!n) return;
+    const d = $("#ecd").get();
+    S.evs.push({ k: "c" + Date.now(), name: n, d: d ? d + "-01" : "", n: 1 });
+    $("#ecn").value = "";
+    $("#ecd").clear();
+    drawPick();
+    drawEM();
+    upd();
+  };
+
+  /* ---- 曲 ---- */
+  function picker(o) {
+    const { src, key, q, u, list, pick, cn, ca, units } = o;
+    const MAX = o.max || 10;
+    $(u).innerHTML = o.chars
+      ? '<option value="">アイドル（すべて）</option>' +
+        GROUPS.filter((g) => g.u !== "先生ほか")
+          .map(
+            (g) =>
+              `<optgroup label="${esc(g.u)}">${g.m.map((k) => `<option value="${esc(k)}">${esc(CH[k].f)}</option>`).join("")}</optgroup>`,
+          )
+          .join("")
+      : '<option value="">ユニット（すべて）</option>' + units.map((x) => `<option>${esc(x)}</option>`).join("");
+    const match = (s, f) =>
+      !f ||
+      (o.chars
+        ? s.all || s.ids.includes(f)
+        : s.cat === f ||
+          (f === "全員曲"
+            ? /ESオールスターズ|ドリームスターズ/.test(s.u)
+            : f === "ソロ"
+              ? s.solo
+              : f === "その他・シャッフル"
+                ? s.x && !s.solo
+                : s.u.includes(f)));
+    const draw = () => {
+      const qq = nk($(q).value),
+        f = $(u).value;
+      const r = src.filter((s) => (!qq || s.s.includes(qq)) && match(s, f));
+      $(list).innerHTML = r.length
+        ? r
+            .slice(0, 150)
+            .map((s, i, a) => {
+              const hd = s.g && (i === 0 || a[i - 1].g !== s.g) ? `<div class="lg">${esc(s.g)}</div>` : "";
+              const on = S[key].some((x) => x.t === s.t);
+              return (
+                hd +
+                `<div class="it"><div class="nm">${esc(s.t)}<small>${s.d ? esc(s.d) + "　" : ""}${esc(s.u)}</small></div><button class="btn sm${on ? "" : " pri"}" type="button" data-a="${esc(s.t)}" data-u="${esc(s.u)}">${on ? "選択中" : "選ぶ"}</button></div>`
+              );
+            })
+            .join("")
+        : '<div class="empty">見つかりませんでした。下の欄から直接入力できます。</div>';
+    };
+    const drawP = () => {
+      $(pick).innerHTML = S[key]
+        .map(
+          (s, i) =>
+            `<div class="pk"><div class="nm">${esc(s.t)}<small style="color:var(--mut)"> ${esc(s.u || "")}</small></div><button class="x" type="button" data-x="${i}" aria-label="削除">×</button>${o.img ? `<div class="shot">${s.img ? `<span class="th" style="background-image:url(${s.img})"></span>` : '<span class="th none">文字のみ</span>'}<label class="btn sm">スクショを貼る<input type="file" accept="image/*" data-f="${i}" hidden></label>${s.img ? `<button class="btn sm" type="button" data-fx="${i}">外す</button>` : ""}</div>` : ""}</div>`,
+        )
+        .join("");
+    };
+    if (o.img) {
+      $(pick).addEventListener("change", (e) => {
+        const f = e.target.closest("[data-f]");
+        if (!f || !f.files[0]) return;
+        const it = S[key][+f.dataset.f];
+        const r = new FileReader();
+        r.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const W = 480,
+              H = 270,
+              c = document.createElement("canvas");
+            c.width = W;
+            c.height = H;
+            const k = Math.max(W / im.width, H / im.height),
+              w = im.width * k,
+              hh = im.height * k;
+            c.getContext("2d").drawImage(im, (W - w) / 2, (H - hh) / 2, w, hh);
+            it.img = c.toDataURL("image/jpeg", 0.8);
+            drawP();
+            upd();
+          };
+          im.src = r.result;
+        };
+        r.readAsDataURL(f.files[0]);
+      });
+      $(pick).addEventListener("click", (e) => {
+        const b = e.target.closest("[data-fx]");
+        if (!b) return;
+        delete S[key][+b.dataset.fx].img;
+        drawP();
+        upd();
+      });
+    }
+    $(q).oninput = draw;
+    $(u).onchange = draw;
+    $(list).onclick = (e) => {
+      const b = e.target.closest("[data-a]");
+      if (!b) return;
+      const t = b.dataset.a;
+      if (S[key].some((x) => x.t === t)) S[key] = S[key].filter((x) => x.t !== t);
+      else if (S[key].length < MAX) S[key].push({ t, u: b.dataset.u });
+      draw();
+      drawP();
+      upd();
+    };
+    $(pick).onclick = (e) => {
+      const b = e.target.closest("[data-x]");
+      if (!b) return;
+      S[key].splice(+b.dataset.x, 1);
+      draw();
+      drawP();
+      upd();
+    };
+    $(ca).onclick = () => {
+      const t = $(cn).value.trim();
+      if (!t || S[key].length >= MAX) return;
+      S[key].push({ t, u: "" });
+      $(cn).value = "";
+      draw();
+      drawP();
+      upd();
+    };
+    draw();
+    drawP();
+  }
+
+  /* ---- 追加項目 ---- */
+  $("#why").value = S.why;
+  $("#why").oninput = (e) => {
+    S.why = e.target.value;
+    upd();
+  };
+  const VERS = ["Basic", "Music", "どちらも"];
+  $("#ver").innerHTML = VERS.map(
+    (v) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${S.ver === v}">${v}</button>`,
+  ).join("");
+  $("#ver").onclick = (e) => {
+    const b = e.target.closest("[data-v]");
+    if (!b) return;
+    S.ver = S.ver === b.dataset.v ? "" : b.dataset.v;
+    $("#ver")
+      .querySelectorAll("button")
+      .forEach((x) => x.setAttribute("aria-pressed", x.dataset.v === S.ver));
+    upd();
+  };
+  $("#plh").innerHTML =
+    '<option value="">時間</option>' +
+    [...Array(25)]
+      .map((_, i) => `<option value="${i}" ${S.plh !== "" && +S.plh === i ? "selected" : ""}>${i}時間</option>`)
+      .join("");
+  $("#plm").innerHTML =
+    '<option value="">分</option>' +
+    [0, 10, 15, 20, 30, 40, 45, 50]
+      .map((i) => `<option value="${i}" ${S.plm !== "" && +S.plm === i ? "selected" : ""}>${i}分</option>`)
+      .join("");
+  $("#plh").onchange = (e) => {
+    S.plh = e.target.value;
+    upd();
+  };
+  $("#plm").onchange = (e) => {
+    S.plm = e.target.value;
+    upd();
+  };
+  $("#dotan").value = S.dotan;
+  $("#dotan").onchange = (e) => {
+    S.dotan = e.target.value;
+    upd();
+  };
+  ["nui", "acs", "fam"].forEach((k) => {
+    const el = $("#" + k);
+    el.value = S[k];
+    el.oninput = () => {
+      S[k] = el.value;
+      upd();
+    };
+  });
+  /* 資格・免許 */
+  const LICP = [
+    "スタライ現地参戦",
+    "スタフォニ現地参戦",
+    "遠征経験",
+    "推しの☆5コンプリート",
+    "推しのカード全所持",
+    "アイドルランクS",
+    "アイドルランクS＋",
+    "ソロライブSS",
+    "ソロライブSS＋",
+    "痛バ持ち",
+    "ぬい扶養",
+    "祭壇職人",
+    "同人誌職人",
+    "ぬい服職人",
+  ];
+  $("#licp").innerHTML = LICP.map(
+    (t) => `<button type="button" class="chip" data-lp="${esc(t)}">＋ ${esc(t)}</button>`,
+  ).join("");
+  ym($("#lid"), "", () => {});
+  const drawLic = () => {
+    $("#lil").innerHTML = S.lic
+      .map(
+        (l, i) =>
+          `<div class="pk"><div class="nm">${esc(l.t)}<small style="color:var(--mut)"> ${esc(fmtYM(l.d))}</small></div><button class="x" type="button" data-lx2="${i}" aria-label="削除">×</button></div>`,
+      )
+      .join("");
+  };
+  const addLic = (t) => {
+    if (!t || S.lic.length >= 12) return;
+    S.lic.push({ t, d: $("#lid").get() });
+    $("#lid").clear();
+    drawLic();
+    upd();
+  };
+  $("#licp").onclick = (e) => {
+    const b = e.target.closest("[data-lp]");
+    if (b) addLic(b.dataset.lp);
+  };
+  $("#lia").onclick = () => {
+    addLic($("#lin").value.trim());
+    $("#lin").value = "";
+  };
+  $("#lil").onclick = (e) => {
+    const b = e.target.closest("[data-lx2]");
+    if (!b) return;
+    S.lic.splice(+b.dataset.lx2, 1);
+    drawLic();
+    upd();
+  };
+  drawLic();
+  /* 衣装・カード（自由入力＋スクショ） */
+  function shrink(file, cb) {
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const W = 480,
+          H = 270,
+          c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const k = Math.max(W / im.width, H / im.height),
+          w = im.width * k,
+          hh = im.height * k;
+        c.getContext("2d").drawImage(im, (W - w) / 2, (H - hh) / 2, w, hh);
+        cb(c.toDataURL("image/jpeg", 0.8));
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function freeList(key, cn, ca, pick) {
+    const draw = () => {
+      $(pick).innerHTML = S[key]
+        .map(
+          (s, i) =>
+            `<div class="pk"><div class="nm">${esc(s.t)}</div><button class="x" type="button" data-x="${i}" aria-label="削除">×</button><div class="shot">${s.img ? `<span class="th" style="background-image:url(${s.img})"></span>` : '<span class="th none">文字のみ</span>'}<label class="btn sm">スクショを貼る<input type="file" accept="image/*" data-f="${i}" hidden></label>${s.img ? `<button class="btn sm" type="button" data-fx="${i}">外す</button>` : ""}</div></div>`,
+        )
+        .join("");
+    };
+    $(ca).onclick = () => {
+      const t = $(cn).value.trim();
+      if (!t || S[key].length >= 6) return;
+      S[key].push({ t, u: "" });
+      $(cn).value = "";
+      draw();
+      upd();
+    };
+    $(pick).addEventListener("click", (e) => {
+      const x = e.target.closest("[data-x]");
+      if (x) {
+        S[key].splice(+x.dataset.x, 1);
+        draw();
+        upd();
+        return;
+      }
+      const b = e.target.closest("[data-fx]");
+      if (b) {
+        delete S[key][+b.dataset.fx].img;
+        draw();
+        upd();
+      }
+    });
+    $(pick).addEventListener("change", (e) => {
+      const f = e.target.closest("[data-f]");
+      if (!f || !f.files[0]) return;
+      const it = S[key][+f.dataset.f];
+      shrink(f.files[0], (u) => {
+        it.img = u;
+        draw();
+        upd();
+      });
+    });
+    draw();
+  }
+
+  $("#rst").onclick = () => {
+    const b = $("#rst");
+    if (b.dataset.c !== "1") {
+      b.dataset.c = "1";
+      b.textContent = "もう一度押すと消えます";
+      setTimeout(() => {
+        b.dataset.c = "";
+        b.textContent = "すべて消して最初から";
+      }, 3000);
+      return;
+    }
+    try {
+      localStorage.removeItem("esRireki1");
+    } catch (e) {}
+    location.reload();
+  };
+
+  /* ---- MVタイル ---- */
+  const UC = {
+    fine: "#c8a43a",
+    Trickstar: "#d8354a",
+    流星隊: "#e2702a",
+    ALKALOID: "#3b86cf",
+    Eden: "#5a3aa3",
+    Valkyrie: "#7d1d3c",
+    "2wink": "#ee86b0",
+    "Crazy:B": "#e8a805",
+    UNDEAD: "#4f4f58",
+    "Ra*bits": "#f08fb0",
+    紅月: "#b01f2a",
+    "MELLOW DEAR US": "#b8688f",
+    Knights: "#27477f",
+    Switch: "#1fa597",
+    MaM: "#2f9156",
+    "Double Face": "#3a3a44",
+    "Special for Princess!": "#ff79b2",
+    ESオールスターズ: "",
+    ドリームスターズ: "",
+  };
+  const CHU = {};
+  Object.values(CH).forEach((c) => (CHU[c.f.replace(/\s/g, "")] = c.u));
+  function mvCols(u) {
+    u = u || "";
+    if (/ESオールスターズ|ドリームスターズ/.test(u)) return ["#d8354a", "#e8a805", "#1fa597", "#3b86cf", "#5a3aa3"];
+    if (CHU[u] && UC[CHU[u]]) return [UC[CHU[u]]];
+    const hits = Object.keys(UC)
+      .filter((k) => UC[k] && u.includes(k))
+      .map((k) => [u.indexOf(k), k])
+      .sort((a, b) => a[0] - b[0])
+      .map((x) => UC[x[1]]);
+    return hits.length ? hits.slice(0, 3) : ["#6a5acd", "#a8548f"];
+  }
+  function plainTile(s) {
+    const c = colOf();
+    const bg = s.img ? `background-image:url(${s.img})` : `background:linear-gradient(135deg,${c},${c}99)`;
+    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${esc(s.t)}</div></div>`;
+  }
+  function mvTile(s) {
+    const c = mvCols(s.u);
+    const bg = s.img
+      ? `background-image:url(${s.img})`
+      : c.length > 1
+        ? `background:linear-gradient(135deg,${c.join(",")})`
+        : `background:linear-gradient(135deg,${c[0]},${c[0]}cc)`;
+    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : `<b>▶</b><i>${esc(s.u || "")}</i>`}</div><div class="s-mc">${esc(s.t)}</div></div>`;
+  }
+
+  /* ---- シート描画 ---- */
+  const splitYM = (v) => {
+    if (!v) return ["", ""];
+    const [y, m] = v.split("-");
+    return [y, String(+m)];
+  };
+  function sheetHTML(yoko) {
+    const top =
+      S.top === "__all"
+        ? { k: "箱推し", f: "みんな大好き", u: "", box: 1 }
+        : S.top === "__free"
+          ? (S.topTxt || "").trim()
+            ? { k: S.topTxt.trim(), f: S.topTxt.trim(), u: "" }
+            : null
+          : S.top && CH[S.top];
+    const ls = liveStat(),
+      ts = topStat();
+    const hk = top
+      ? (() => {
+          const k = top.k;
+          const w = k.length > 4 || /[A-Za-z]/.test(k);
+          return `<div class="s-hk${w ? " w" : ""}">${w ? esc(k) : [...k].map(esc).join("<br>")}${top.box ? "" : "<em>推</em>"}</div>`;
+        })()
+      : "";
+    const others = [];
+    {
+      const sel = new Set(S.others.filter((k) => CH[k]));
+      GROUPS.forEach((g) => {
+        if (UNITS.includes(g.u) && g.m.length > 1 && g.m.every((k) => sel.has(k))) {
+          others.push(g.u);
+          g.m.forEach((k) => sel.delete(k));
+        }
+      });
+      S.others.forEach((k) => {
+        if (sel.has(k)) others.push(CH[k].f);
+      });
+      others.push(...(S.othersF || []));
+    }
+    const row = (k, v, cls, k2, v2, cls2) =>
+      k2
+        ? `<div class="s-r s-r2"><div class="s-k">${k}</div><div class="s-v ${cls || ""}">${v}</div><div class="s-k s-k2">${k2}</div><div class="s-v ${cls2 || ""}">${v2}</div></div>`
+        : `<div class="s-r"><div class="s-k">${k}</div><div class="s-v ${cls || ""}">${v}</div></div>`;
+    const tags = (a) => a.map((n) => `<span>${esc(n)}</span>`).join("");
+    /* 氏名欄 */
+    const hr = [];
+    if (S.nm) hr.push(["氏名", esc(S.nm), "s-name"]);
+    const acc = S.accts.filter((a) => a.id.trim());
+    if (acc.length)
+      hr.push([
+        "連絡先",
+        acc.map((a) => `<span class="s-ac"><em>${esc(a.sv)}</em>${esc(a.id.trim())}</span>`).join(""),
+        "s-acs",
+      ]);
+    const uAll = [...S.units, ...(S.unitsF || [])];
+    if (top) hr.push(["最推し", esc(top.f) + (top.u ? `<small>${esc(top.u)}</small>` : ""), "s-top1"]);
+    if (uAll.length) hr.push(["推しユニット", tags(uAll), "s-tags"]);
+    if (others.length) hr.push(["他の推し", tags(others), "s-tags"]);
+    if (hr.length && hk) {
+      const x = hr[0];
+      if (x[3]) {
+        x[4] += hk;
+        x[5] += " hkr";
+      } else {
+        x[1] += hk;
+        x[2] += " hkr";
+      }
+    }
+    const head = `<div class="s-hd">${hr.length ? `<div class="s-box">${hr.map((r) => row(...r)).join("")}</div>` : "<div></div>"}${S.ph ? `<div class="s-ph on" style="background-image:url(${S.ph})"></div>` : '<div class="s-ph">写真をはる位置<br>縦 36～40mm<br>横 24～30mm</div>'}</div>`;
+    /* 基本欄 */
+    const pt =
+      S.plh !== "" || S.plm !== ""
+        ? `約 ${S.plh !== "" ? S.plh + "時間" : ""}${S.plm !== "" && +S.plm ? S.plm + "分" : ""}`.replace(
+            /約 $/,
+            "約 0分",
+          )
+        : "";
+    const ppl = (v) => {
+      v = String(v).trim();
+      return /^[0-9０-９]+$/.test(v) ? v.normalize("NFKC") + "人" : v;
+    };
+    const famA = [];
+    if (S.nui.trim()) famA.push(`ぬいぐるみ ${esc(ppl(S.nui))}`);
+    if (S.acs.trim()) famA.push(`一緒に暮らすアクスタ ${esc(ppl(S.acs))}`);
+    if (S.fam.trim()) famA.push(esc(S.fam.trim()));
+    const br = [];
+    if (S.ver) br.push(["プレイしている版", S.ver === "どちらも" ? "Basic・Music どちらも" : esc(S.ver), ""]);
+    if (pt) br.push(["勤務時間<small>1日のプレイ時間</small>", pt, ""]);
+    if (famA.length) br.push(["扶養家族", famA.join("　"), ""]);
+    if (S.dotan) br.push(["同担について", esc(S.dotan), ""]);
+    const basic = br.length ? `<div class="s-box s-mb">${br.map((r) => row(...r)).join("")}</div>` : "";
+    /* 割合 */
+    const showL = S.lives.length || S.lc.length || S.hama;
+    const showT = top && ts && ts.t;
+    const onCats = CATS.filter((c) => !S.offCats.includes(c));
+    const catLine = onCats
+      .filter((c) => ls.cats[c].t)
+      .map((c) => `${c} ${ls.cats[c].a}/${ls.cats[c].t}`)
+      .join("　");
+    const stA = [];
+    if (showL)
+      stA.push(
+        `<div class="s-st"><b>${ls.t ? ls.p : "—"}<small>${ls.t ? "%" : ""}</small></b><div><strong class="s-sth">ハマってからの参戦率${ls.t ? `<em class="s-ttl">${liveTitle(ls)}</em>` : ""}</strong>${ls.a}／${ls.t}公演${catLine ? "<br>" + esc(catLine) : ""}</div></div>`,
+      );
+    if (showT)
+      stA.push(
+        `<div class="s-st"><b>${ts.p}<small>%</small></b><div><strong>${esc(top.k)}☆5イベント走破率</strong>${ts.a}／${ts.t}イベント</div></div>`,
+      );
+    const stat = stA.length ? `<div class="s-stat${stA.length < 2 ? " one" : ""}">${stA.join("")}</div>` : "";
+    /* 沿革 */
+    const hist = [];
+    if (S.inst) hist.push({ d: S.inst, t: "あんさんぶるスターズ！ プロデューサーとして着任" });
+    if (S.hama) hist.push({ d: S.hama, t: "あんスタにハマる（沼に入学）" });
+    LIVES.filter((l) => S.lives.includes(l.id) && !S.offCats.includes(l.c)).forEach((l) =>
+      hist.push({ d: l.d, c: l.c, t: l.t + " に参戦" }),
+    );
+    S.lc.forEach((c) => hist.push({ d: c.d, c: "ほか", t: c.n + " に参戦" }));
+    const evL = S.evs.map((x) => {
+      const e = evName(x.k);
+      return { n: e ? e.n : x.name, d: e ? e.d : x.d || "" };
+    });
+    evL.forEach((e) => hist.push({ d: (e.d || "").slice(0, 7), c: "イベント", t: "「" + e.n + "」に従事" }));
+    hist.sort((a, b) => ((a.d || "9999") < (b.d || "9999") ? -1 : 1));
+    const ymrow = (d, body, cls) => {
+      const [y, m] = splitYM(d);
+      return `<div class="s-tr${cls || ""}"><div>${y}</div><div>${m}</div><div>${body}</div></div>`;
+    };
+    const table = (title, rows, end) =>
+      rows.length
+        ? `<div class="s-tb n3"><div class="s-th"><div>年</div><div>月</div><div>${title}</div></div>${rows.join("")}${end ? `<div class="s-tr"><div></div><div></div><div class="end">以上</div></div>` : ""}</div>`
+        : "";
+    const histT = table(
+      "経歴",
+      hist.map((x) =>
+        ymrow(x.d, `${x.c ? `<span class="c">${esc(x.c)}</span>` : ""}${esc(x.t)}`, hist.length > 20 ? " sm" : ""),
+      ),
+      1,
+    );
+    const lic = S.lic.slice().sort((a, b) => ((a.d || "9999") < (b.d || "9999") ? -1 : 1));
+    const LICW = {
+      スタライ現地参戦: "スタライ 現地参戦を経験",
+      スタフォニ現地参戦: "スタフォニ 現地参戦を経験",
+      遠征経験: "ライブ遠征を経験",
+      遠征経験あり: "ライブ遠征を経験",
+      "推しの☆5コンプリート": "推しの☆5カード 全種取得",
+      推しのカード全所持: "推しのカード 全種所持",
+      アイドルランクS: "アイドルランクS 取得",
+      "アイドルランクS＋": "アイドルランクS＋ 取得",
+      ソロライブSS: "ソロライブ SSランク 取得",
+      "ソロライブSS＋": "ソロライブ SS＋ランク 取得",
+      痛バ持ち: "痛バッグを作成",
+      ぬい扶養: "ぬいぐるみの扶養を開始",
+      祭壇職人: "祭壇制作を開始",
+      同人誌職人: "同人誌制作を開始",
+      ぬい服職人: "ぬい服制作を開始",
+    };
+    const licT = table(
+      "資格・免許",
+      lic.map((x) => ymrow(x.d, esc(LICW[x.t] || x.t))),
+      0,
+    );
+    /* 下段 */
+    const blk = (t, body) => ({ t, body });
+    const B = [];
+    if (S.songs.length)
+      B.push(
+        blk(
+          "好きな曲",
+          `<div class="s-sg">${S.songs.map((s) => `<div>♪ ${esc(s.t)}${s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`,
+        ),
+      );
+    if (S.sts.length)
+      B.push(
+        blk("好きなストーリー", `<div class="s-sg">${S.sts.map((s) => `<div>・${esc(s.t)}</div>`).join("")}</div>`),
+      );
+    const pairs =
+      B.length === 2
+        ? `<div class="s-ft">${B.map((x) => `<div><h4>${x.t}</h4>${x.body}</div>`).join("")}</div>`
+        : B.map((x) => `<div class="s-ft s-one"><div><h4>${x.t}</h4>${x.body}</div></div>`).join("");
+    const full = (t, body) => `<div class="s-ft s-one"><div><h4>${t}</h4>${body}</div></div>`;
+    const gal = (a, mark, sub) => {
+      const im = a.filter((s) => s.img),
+        tx = a.filter((s) => !s.img);
+      return (
+        (im.length ? `<div class="s-mv">${im.map(plainTile).join("")}</div>` : "") +
+        (tx.length
+          ? `<div class="s-sg"${im.length ? ' style="margin-top:12px"' : ""}>${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
+          : "")
+      );
+    };
+    const mv = S.mvs.length ? full("好きなMV", gal(S.mvs, "▶", 1)) : "";
+    const cos = S.cos.length ? full("好きな衣装", gal(S.cos, "・")) : "";
+    const card = S.card.length ? full("好きなカード", gal(S.card, "・")) : "";
+    const why = S.why.trim() ? full("志望の動機", `<div class="s-msg">${esc(S.why)}</div>`) : "";
+    const msg = S.msg.trim() ? full("本人希望記入欄", `<div class="s-msg">${esc(S.msg)}</div>`) : "";
+    const L = head + basic + stat + histT,
+      Rt = licT + pairs + mv + cos + card + why + msg;
+    sheetHTML.hasR = !!Rt && !!(basic + stat + histT);
+    const rest = basic + stat + histT + licT + pairs + mv + cos + card + why + msg;
+    if (yoko)
+      return `<div class="s-top"><div class="s-tt">ES履歴書</div><div class="s-dt">${TODAY}</div></div>
+<div class="s-cols"><div class="s-col">${L}</div><div class="s-col">${Rt}</div></div>
+<div class="s-foot"><span><b>#ES履歴書</b></span><span>非公式のファンメイドツールで作成</span></div>`;
+    return `<div class="s-top"><div class="s-tt">ES履歴書</div><div class="s-dt">${TODAY}</div></div>
+${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項目が増えていきます。<br>記入していない項目は画像に出ません。</p>'}
+<div class="s-foot"><span><b>#ES履歴書</b></span><span>非公式のファンメイドツールで作成</span></div>`;
+  }
+  let lastH = "",
+    lastMode = "",
+    lastY = false;
+  function upd() {
+    const sh = $("#sheet");
+    sh.style.setProperty("--sc", colOf());
+    const mode = S.lay || "auto";
+    const t = sheetHTML(false);
+    if (t !== lastH || mode !== lastMode) {
+      lastH = t;
+      lastMode = mode;
+      let y = mode === "yoko";
+      if (mode === "auto") {
+        sh.classList.remove("yoko");
+        sh.innerHTML = t;
+        y = sh.offsetHeight > 1900 && sheetHTML.hasR;
+      }
+      sh.classList.toggle("yoko", y);
+      sh.innerHTML = y ? sheetHTML(true) : t;
+      lastY = y;
+      const pl = $("#pvl");
+      if (pl) pl.textContent = `プレビュー（${y ? "横長" : "縦長"}・実際の画像は横${y ? 2160 : 1080}px）`;
+    }
+    fit();
+    save();
+  }
+  const pvs = $("#pvs");
+  {
+    const bs = document.querySelectorAll("[data-lay]");
+    const mark = () => bs.forEach((b) => b.setAttribute("aria-pressed", String((S.lay || "auto") === b.dataset.lay)));
+    mark();
+    bs.forEach(
+      (b) =>
+        (b.onclick = () => {
+          S.lay = b.dataset.lay;
+          mark();
+          upd();
+        }),
+    );
+  }
+  function fit() {
+    const w = pvs.clientWidth;
+    const sh = $("#sheet");
+    const k = w / (sh.offsetWidth || 1080);
+    sh.style.transform = `scale(${k})`;
+    pvs.style.height = sh.offsetHeight * k + "px";
+  }
+  const ro = new ResizeObserver(fit);
+  ro.observe(pvs);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---- 画像化 ---- */
+  let blob = null;
+  async function make() {
+    const m = $("#mdl");
+    m.classList.add("on");
+    $("#mstat").hidden = false;
+    $("#mstat").textContent = "画像を作っています…";
+    $("#mimg").hidden = true;
+    $("#mmsg").textContent = "";
+    const txt = `${S.nm ? S.nm + "の" : ""}ES履歴書${S.top === "__all" ? "（最推し：みんな大好き）" : S.top === "__free" && (S.topTxt || "").trim() ? "（最推し：" + S.topTxt.trim() + "）" : S.top && CH[S.top] ? "（最推し：" + CH[S.top].f + "）" : ""}\n#ES履歴書`;
+    $("#mx").href = "https://x.com/intent/post?text=" + encodeURIComponent(txt);
+    if (typeof html2canvas !== "function") {
+      $("#mstat").textContent =
+        "画像化の部品が読み込めませんでした。通信状態を確かめて、ページを再読み込みしてください。";
+      return;
+    }
+    try {
+      if (document.fonts) await document.fonts.ready;
+      const host = $("#shot");
+      host.innerHTML = "";
+      const c = $("#sheet").cloneNode(true);
+      c.removeAttribute("id");
+      c.style.transform = "none";
+      c.style.position = "static";
+      c.style.boxShadow = "none";
+      host.appendChild(c);
+      const cv = await html2canvas(c, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        logging: false,
+        useCORS: true,
+        windowWidth: c.offsetWidth + 120,
+        scrollX: 0,
+        scrollY: 0,
+      });
+      host.innerHTML = "";
+      const url = cv.toDataURL("image/png");
+      cv.toBlob((b) => {
+        blob = b;
+      });
+      $("#mimg").src = url;
+      $("#mimg").hidden = false;
+      $("#mstat").hidden = true;
+    } catch (err) {
+      $("#mstat").textContent = "画像を作れませんでした。もう一度お試しください。";
+      $("#shot").innerHTML = "";
+    }
+  }
+  $("#mk").onclick = make;
+  $("#mk2").onclick = make;
+  $("#mcl").onclick = () => $("#mdl").classList.remove("on");
+  $("#mdl").onclick = (e) => {
+    if (e.target.id === "mdl") $("#mdl").classList.remove("on");
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") $("#mdl").classList.remove("on");
+  });
+  $("#mcp").onclick = async () => {
+    try {
+      if (!blob) throw 0;
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      $("#mmsg").textContent = "コピーしました。投稿画面に貼り付けできます。";
+    } catch (e) {
+      $("#mmsg").textContent = "この環境ではコピーできませんでした。画像を長押し（右クリック）して保存してください。";
+    }
+  };
+
+  drawLives();
+  drawLC();
+  drawEvList();
+  drawPick();
+  picker({
+    src: SONGS,
+    key: "songs",
+    q: "#sq",
+    u: "#su",
+    list: "#slist",
+    pick: "#spick",
+    cn: "#scn",
+    ca: "#sca",
+    units: [...UNITS, "全員曲", "その他・シャッフル"],
+  });
+  picker({
+    src: MVS,
+    key: "mvs",
+    q: "#mq",
+    u: "#mu",
+    list: "#mlist",
+    pick: "#mpick",
+    cn: "#mcn",
+    ca: "#mca",
+    img: 1,
+    units: [...UNITS, "全員曲", "ソロ", "その他・シャッフル"],
+  });
+  picker({
+    src: STORIES,
+    key: "sts",
+    q: "#tq",
+    u: "#tu",
+    list: "#tlist",
+    pick: "#tpick",
+    cn: "#tcn",
+    ca: "#tca",
+    units: ["メインストーリー", "追憶", "イベント", ...UNITS.filter((u) => u !== "Double Face")],
+  });
+  picker({
+    src: COSS,
+    key: "cos",
+    q: "#oq",
+    u: "#ou",
+    list: "#olist",
+    pick: "#opick",
+    cn: "#ocn",
+    ca: "#oca",
+    chars: 1,
+    img: 1,
+    max: 6,
+  });
+  picker({
+    src: CARDS,
+    key: "card",
+    q: "#kq",
+    u: "#ku",
+    list: "#klist",
+    pick: "#kpick",
+    cn: "#kcn",
+    ca: "#kca",
+    chars: 1,
+    img: 1,
+    max: 6,
+  });
+  upd();
+})();
+
+/* 入力欄の折りたたみ */
+(() => {
+  let F = {};
+  try {
+    F = JSON.parse(localStorage.getItem("esRirekiFold3") || "{}");
+  } catch (e) {}
+  document.querySelectorAll("section.pane").forEach((sec, i) => {
+    const h2 = sec.querySelector(":scope>h2");
+    if (!h2) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fold";
+    b.innerHTML = h2.innerHTML;
+    h2.innerHTML = "";
+    h2.appendChild(b);
+    const set = (c) => {
+      sec.classList.toggle("closed", c);
+      b.setAttribute("aria-expanded", String(!c));
+    };
+    set(!!F[i]);
+    b.onclick = () => {
+      const c = !sec.classList.contains("closed");
+      set(c);
+      F[i] = c;
+      try {
+        localStorage.setItem("esRirekiFold3", JSON.stringify(F));
+      } catch (e) {}
+    };
+  });
+})();
