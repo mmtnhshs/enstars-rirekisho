@@ -1720,3 +1720,9 @@ const UCOL = {
   MaM: ["#5a6964"],
   "Special for Princess!": ["#e6b8d2", "#bda1e6"],
 };
+
+/* 区分の手動指定（歌唱に with などが付いていても、このユニットとして並べる） */
+const CATFIX = {
+  mv: { 天翔KAGETSU: "紅月" },
+  song: { 辻風に吹かれて: "MaM" },
+};

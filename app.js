@@ -64,7 +64,8 @@
   });
   SGX.split("|").forEach((p) => {
     const [t, u] = p.split(">");
-    SONGS.push({ t, u, x: 1 });
+    const fix = CATFIX.song[t];
+    SONGS.push(fix ? { t, u, fix } : { t, u, x: 1 });
   });
   SONGS.forEach((s) => (s.s = nk(s.t + " " + s.u)));
   /* 並び順：全員 → ユニット（公式サイト順）→ シャッフル・コラボ → ソロ。各グループ内は新しい順 */
@@ -95,7 +96,7 @@
     arr.sort((a, b) => a._r - b._r || b._i - a._i);
     return arr;
   }
-  ordr(SONGS, (s) => (s.u === "全員曲" ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100));
+  ordr(SONGS, (s) => (s.fix ? URANK(s.fix) : s.u === "全員曲" ? -1 : s.x ? 100 : URANK(s.u) >= 0 ? URANK(s.u) : 100));
 
   /* ---- MV（楽曲当てゲームの収録データより、MVのある曲） ---- */
   const STORIES = [
@@ -149,19 +150,22 @@
   const SOLO = new Set(Object.values(CH).map((c) => c.f.replace(/\s/g, "")));
   const MVS = MVRAW.split("\n").map((l) => {
     const [t, u] = l.split(">");
-    const x = !UNITS.includes(u) && u !== "ESオールスターズ" && !/^(Adam|Eve)（Eden）$/.test(u);
-    return { t, u, x, solo: SOLO.has(u), s: nk(t + " " + u) };
+    const fix = CATFIX.mv[t];
+    const x = !fix && !UNITS.includes(u) && u !== "ESオールスターズ" && !/^(Adam|Eve)（Eden）$/.test(u);
+    return { t, u, x, fix, solo: SOLO.has(u), s: nk(t + " " + u) };
   });
   const SOLOU = {};
   Object.values(CH).forEach((c) => (SOLOU[c.f.replace(/\s/g, "")] = c.u));
   ordr(MVS, (s) =>
-    /ESオールスターズ|ドリームスターズ/.test(s.u)
-      ? -1
-      : s.solo
-        ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u]))
-        : URANK(s.u) >= 0
-          ? URANK(s.u)
-          : 100,
+    s.fix
+      ? URANK(s.fix)
+      : /ESオールスターズ|ドリームスターズ/.test(s.u)
+        ? -1
+        : s.solo
+          ? 200 + Math.max(0, UNITS.indexOf(SOLOU[s.u]))
+          : URANK(s.u) >= 0
+            ? URANK(s.u)
+            : 100,
   );
   ordr(CARDS, (s) => {
     const k = s.ids[0];
