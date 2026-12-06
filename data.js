@@ -266,7 +266,7 @@ const EVRAW = `2020-03-31|新星団★輝きのBIGBANG！|スバル|
 2026-10-15|悪夢★暗闇とらいむLIEト|ライカ|
 2026-10-31|ワールドツアー編／AREA07 2wink VS 流星隊|翠|2wink,流星隊
 2026-11-15|奥義修得☆それゆけ、HAOHAOらび！|光|
-2026-11-30|ワールドツアー編／AREA08 Eden VS UNDEAD||Eden,UNDEAD`;
+2026-11-30|ワールドツアー編／AREA08 Eden VS UNDEAD|凪砂|Eden,UNDEAD`;
 
 /* 楽曲：ユニット>曲名|曲名|... */
 const SGRAW = `Trickstar>CHERRY HAPPY STREAM|Welcome to the Trickstar Night☆|Infinite Star|1st SING-ALONG☆|ONLY YOUR STARS！（Trickstar Ver.）|HEART→BEATER!!!!|BIGBANG REFLECTION!!|BREAKTHROUGH!|虹色のSeasons|Daydream×Reality|Rebellion Star|Finder Girl|Romantic Xday!|Unstoppable Love!|幸せの歌|ワチャガナドゥ？|ONLY YOUR STARS!|CELEBRATE!!
