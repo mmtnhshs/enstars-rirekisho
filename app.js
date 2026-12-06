@@ -113,33 +113,32 @@
   );
 
   /* ---- MV（楽曲当てゲームの収録データより、MVのある曲） ---- */
+  /* ストーリー：メインストーリー → 追憶 → イベントストーリー（新しい順）。イベント従事歴と同じ並び */
   const STORIES = [
     ...STRAW.split("\n").map((l) => {
       const [t, c] = l.split("|");
-      return { t, u: c, cat: c, s: nk(t) };
+      return { t, u: c, cat: c, s: nk(t), g: c === "追憶" ? "追憶" : "メインストーリー" };
     }),
-    ...EVS.map((e) => ({
-      t: e.n,
-      u: e.us.join("・"),
-      d: e.d.slice(0, 7).replace("-", "."),
-      cat: "イベント",
-      us: e.us,
-      s: e.s,
-    })),
+    ...EVS.slice()
+      .reverse()
+      .map((e) => ({
+        t: e.n,
+        // 小さい表記はイベント従事歴と同じ（☆5のアイドル、いなければユニット）
+        u: e.ids.length ? "☆5 " + e.ids.join("・") : e.us.join("・"),
+        d: e.d.replace(/-/g, "."),
+        ym: e.ym,
+        cat: "イベント",
+        us: e.us,
+        ids: e.ids,
+        s: e.s,
+        g: "イベントストーリー",
+      })),
   ];
-  ordr(STORIES, (s) =>
-    s.cat === "メインストーリー"
-      ? -3
-      : s.cat === "追憶"
-        ? -2
-        : s.us.length === 1 && URANK(s.us[0]) >= 0
-          ? URANK(s.us[0])
-          : 100,
+  STORIES.sort(
+    (a, b) =>
+      (a.cat === "メインストーリー" ? 0 : a.cat === "追憶" ? 1 : 2) -
+      (b.cat === "メインストーリー" ? 0 : b.cat === "追憶" ? 1 : 2),
   );
-  STORIES.forEach((s) => {
-    if (s._r < -1) s._i = -s._i;
-  });
-  STORIES.sort((a, b) => a._r - b._r || b._i - a._i);
   /* ---- ☆5カード・衣装（Music攻略wikiより） ---- */
   const FK = {};
   Object.values(CH).forEach((c) => (FK[c.f] = c.k));
@@ -857,23 +856,53 @@
               `<optgroup label="${esc(g.u)}">${g.m.map((k) => `<option value="${esc(k)}">${esc(CH[k].f)}</option>`).join("")}</optgroup>`,
           )
           .join("")
-      : '<option value="">ユニット（すべて）</option>' + units.map((x) => `<option>${esc(x)}</option>`).join("");
+      : o.story
+        ? '<option value="">種別・ユニット（すべて）</option><optgroup label="種別">' +
+          ["メインストーリー", "追憶", "イベント"].map((x) => `<option>${esc(x)}</option>`).join("") +
+          '</optgroup><optgroup label="ユニット">' +
+          units.map((x) => `<option>${esc(x)}</option>`).join("") +
+          "</optgroup>"
+        : '<option value="">ユニット（すべて）</option>' + units.map((x) => `<option>${esc(x)}</option>`).join("");
+    if (o.story) {
+      $("#tc").innerHTML = $("#ec").innerHTML;
+      $("#tc").onchange = () => draw();
+      $("#th").onchange = () => draw();
+    }
     const match = (s, f) =>
       !f ||
       (o.chars
         ? s.all || s.ids.includes(f)
-        : s.cat === f ||
-          (f === "全員曲"
-            ? /ESオールスターズ|ドリームスターズ/.test(s.u)
-            : f === "ソロ"
-              ? s.solo
-              : f === "その他・シャッフル"
-                ? s.x && !s.solo
-                : s.u.includes(f)));
+        : o.story
+          ? s.cat === f || (s.us && s.us.includes(f))
+          : s.cat === f ||
+            (f === "全員曲"
+              ? /ESオールスターズ|ドリームスターズ/.test(s.u)
+              : f === "ソロ"
+                ? s.solo
+                : f === "その他・シャッフル"
+                  ? s.x && !s.solo
+                  : s.u.includes(f)));
     const draw = () => {
       const qq = nk($(q).value),
         f = $(u).value;
-      const r = src.filter((s) => (!qq || s.s.includes(qq)) && match(s, f));
+      let r = src.filter((s) => (!qq || s.s.includes(qq)) && match(s, f));
+      if (o.story) {
+        // イベント従事歴と同じ絞り込み：☆5のアイドル・ハマった翌月以降・既定は直近1年
+        const c = $("#tc").value,
+          h = $("#th").checked && S.hama;
+        if (c) r = r.filter((s) => s.ids && s.ids.includes(c));
+        if (h) r = r.filter((s) => s.ym && s.ym >= nextYM(S.hama));
+        const fl = !!(qq || f || c || h);
+        if (!fl) {
+          const d = new Date();
+          const y1 = `${d.getFullYear() - 1}-${pad(d.getMonth() + 1)}`;
+          r = r.filter((s) => s.cat !== "イベント" || s.ym >= y1);
+        }
+        const ev = r.filter((s) => s.cat === "イベント").length;
+        $("#tcnt").textContent = fl
+          ? `${r.length}件`
+          : `メインストーリー・追憶と、直近1年のイベント${ev}件（絞り込むと全期間から探せます）`;
+      }
       const CAP = 150;
       $(list).innerHTML = r.length
         ? r
@@ -1528,7 +1557,8 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     pick: "#tpick",
     cn: "#tcn",
     ca: "#tca",
-    units: ["メインストーリー", "追憶", "イベント", ...UNITS.filter((u) => u !== "Double Face")],
+    story: 1,
+    units: UNITS.filter((u) => u !== "Double Face"),
   });
   picker({
     src: COSS,

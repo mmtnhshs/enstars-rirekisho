@@ -256,11 +256,14 @@
         <section class="pane">
           <h2><b>八</b>好きなストーリー</h2>
           <p class="hint">
-            メインストーリー・追憶・!!のイベントストーリーから10個まで。リストにないものは直接入力できます。
+            メインストーリー・追憶・!!のイベントストーリーから10個まで。イベントストーリーはイベント従事歴と同じく、名前・ユニット・☆5のアイドルで絞り込めます。リストにないものは直接入力できます。
           </p>
-          <div class="filt wide">
-            <input type="text" id="tq" placeholder="ストーリー名で検索" /><select id="tu"></select>
+          <div class="filt">
+            <input type="text" id="tq" placeholder="ストーリー名で検索" /><select id="tu"></select
+            ><select id="tc"></select>
           </div>
+          <label class="tg"><input type="checkbox" id="th" />ハマった翌月以降だけ表示</label>
+          <div class="cnt" id="tcnt"></div>
           <div class="list h260" id="tlist"></div>
           <div class="pick" id="tpick"></div>
           <div class="inl">
