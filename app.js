@@ -6,6 +6,22 @@
       /[&<>"']/g,
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
+  /* 画面下に短いお知らせを出す */
+  let toastT;
+  const notice = (msg) => {
+    let el = document.getElementById("toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => el.classList.remove("on"), 3200);
+  };
   const nk = (s) =>
     String(s || "")
       .normalize("NFKC")
@@ -215,11 +231,64 @@
     unitsF: [],
     lay: "auto",
   });
+  /* 保存データを読み込み、型や件数がおかしいものは初期値に戻す */
+  const LIMITS = { accts: 4, songs: 10, mvs: 10, sts: 10, cos: 6, card: 6, lic: 12 };
+  function sanitize(v) {
+    const b = blank();
+    if (!v || typeof v !== "object" || Array.isArray(v)) return b;
+    const out = b;
+    for (const k of Object.keys(b)) {
+      if (!(k in v)) continue;
+      const d = b[k],
+        x = v[k];
+      if (Array.isArray(d)) out[k] = Array.isArray(x) ? x : d;
+      else out[k] = typeof x === "string" ? x : d;
+    }
+    const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
+    const str = (s) => (typeof s === "string" ? s : "");
+    // 旧形式（連絡先が1つだけの ac）からの移行
+    if (!out.accts.length && out.ac) out.accts = [{ sv: "X", id: out.ac }];
+    out.accts = out.accts.filter(isObj).map((a) => ({ sv: str(a.sv) || "X", id: str(a.id) }));
+    for (const k of ["others", "units", "lives", "offCats", "othersF", "unitsF"])
+      out[k] = out[k].filter((s) => typeof s === "string");
+    out.lc = out.lc
+      .filter(isObj)
+      .map((c) => ({ n: str(c.n), d: str(c.d) }))
+      .filter((c) => c.n);
+    out.evs = out.evs
+      .filter((e) => isObj(e) && typeof e.k === "string")
+      .map((e) => (e.k.startsWith("c") ? { k: e.k, name: str(e.name), d: str(e.d) } : { k: e.k }));
+    out.lic = out.lic
+      .filter(isObj)
+      .map((l) => ({ t: str(l.t), d: str(l.d) }))
+      .filter((l) => l.t);
+    for (const k of ["songs", "mvs", "sts", "cos", "card"])
+      out[k] = out[k]
+        .filter((s) => isObj(s) && typeof s.t === "string" && s.t)
+        .map((s) =>
+          Object.assign(
+            { t: s.t, u: str(s.u) },
+            typeof s.img === "string" && s.img.startsWith("data:image/") ? { img: s.img } : {},
+          ),
+        );
+    for (const [k, n] of Object.entries(LIMITS)) out[k] = out[k].slice(0, n);
+    if (out.ph && !out.ph.startsWith("data:image/")) out.ph = "";
+    if (!["auto", "tate", "yoko"].includes(out.lay)) out.lay = "auto";
+    return out;
+  }
   let S = blank();
   try {
-    const v = JSON.parse(localStorage.getItem("esRireki1") || "null");
-    if (v) S = Object.assign(blank(), v);
-  } catch (e) {}
+    S = sanitize(JSON.parse(localStorage.getItem("esRireki1") || "null"));
+  } catch (e) {
+    S = blank();
+  }
+  /* 初期化の途中で止まっても「すべて消して最初から」だけは使えるようにする */
+  $("#rst").onclick = () => {
+    try {
+      localStorage.removeItem("esRireki1");
+    } catch (e) {}
+    location.reload();
+  };
   let svT;
   const save = () => {
     clearTimeout(svT);
@@ -231,7 +300,13 @@
           const strip = (a) => a.map((m) => ({ t: m.t, u: m.u }));
           const c = Object.assign({}, S, { ph: "", mvs: strip(S.mvs), cos: strip(S.cos), card: strip(S.card) });
           localStorage.setItem("esRireki1", JSON.stringify(c));
-        } catch (_) {}
+          if (!save.warned) {
+            save.warned = true;
+            notice("保存容量がいっぱいのため、写真とスクショは保存されません（画面上には残っています）。");
+          }
+        } catch (_) {
+          notice("ブラウザに保存できませんでした。");
+        }
       }
     }, 300);
   };
@@ -241,15 +316,30 @@
   for (let y = D.getFullYear(); y >= 2015; y--) YEARS.push(y);
   function ym(host, val, onch) {
     const [y, m] = (val || "").split("-");
-    host.innerHTML = `<select aria-label="年"><option value="">年</option>${YEARS.map((v) => `<option ${+y === v ? "selected" : ""}>${v}</option>`).join("")}</select><select aria-label="月"><option value="">月</option>${[...Array(12)].map((_, i) => `<option value="${i + 1}" ${+m === i + 1 ? "selected" : ""}>${i + 1}月</option>`).join("")}</select>`;
+    host.innerHTML = `<select aria-label="年"><option value="">年</option>${YEARS.map((v) => `<option ${+y === v ? "selected" : ""}>${v}</option>`).join("")}</select><select aria-label="月"><option value="">月</option>${[...Array(12)].map((_, i) => `<option value="${i + 1}" ${+m === i + 1 ? "selected" : ""}>${i + 1}月</option>`).join("")}</select><button class="x ymx" type="button" aria-label="年月を消す" title="年月を消す">×</button><small class="ymh" hidden>月も選んでください</small>`;
     const [a, b] = host.querySelectorAll("select");
-    const f = () => onch(a.value ? `${a.value}-${pad(b.value || 1)}` : "");
+    const x = host.querySelector(".ymx"),
+      hint = host.querySelector(".ymh");
+    // 年と月の両方がそろったときだけ値にする（年だけでは1月扱いにしない）
+    const val2 = () => (a.value && b.value ? `${a.value}-${pad(b.value)}` : "");
+    const f = () => {
+      hint.hidden = !(a.value && !b.value);
+      x.hidden = !a.value && !b.value;
+      onch(val2());
+    };
     a.onchange = f;
     b.onchange = f;
-    host.get = () => (a.value ? `${a.value}-${pad(b.value || 1)}` : "");
+    x.onclick = () => {
+      host.clear();
+      f();
+    };
+    x.hidden = !y && !m;
+    host.get = val2;
     host.clear = () => {
       a.value = "";
       b.value = "";
+      hint.hidden = true;
+      x.hidden = true;
     };
   }
   const fmtYM = (v) => {
@@ -273,9 +363,9 @@
           `<div class="acr"><select data-as="${i}" aria-label="サービス">${SVS.map((v) => `<option ${a.sv === v ? "selected" : ""}>${v}</option>`).join("")}</select><input type="text" data-ai="${i}" maxlength="30" value="${esc(a.id)}" placeholder="例：@enstars_ss"><button class="x" type="button" data-ax="${i}" aria-label="削除">×</button></div>`,
       )
       .join("");
-    $("#acadd").hidden = S.accts.length >= 4;
   };
   $("#acadd").onclick = () => {
+    if (S.accts.length >= 4) return notice("連絡先は4つまでです。");
     if (S.accts.length < 4) {
       S.accts.push({ sv: S.accts.length ? "Instagram" : "X", id: "" });
       drawAc();
@@ -310,7 +400,6 @@
     S.msg = e.target.value;
     upd();
   };
-  if (!S.accts.length && S.ac) S.accts = [{ sv: "X", id: S.ac }];
   if (S.col && !Object.values(UCOL).some((c) => c[0] === S.col)) S.col = "";
   const drawSw = () => {
     const cur = colOf();
@@ -518,8 +607,9 @@
       }
     });
     let t = pool.length;
+    // 日付のない自由追加の公演は、ハマった時期が未入力（全期間）のときだけ数える
     S.lc.forEach((c) => {
-      if (!c.d || (c.d >= from && c.d <= NOW)) {
+      if (c.d ? c.d >= from && c.d <= NOW : !S.hama) {
         a++;
         t++;
       }
@@ -559,13 +649,6 @@
           })
           .join("")
       : '<div class="empty">見つかりませんでした。下の欄から自由に追加できます。</div>';
-    const P = LIVES.filter((l) => S.lives.includes(l.id) && !S.offCats.includes(l.c)).sort((a, b) =>
-      a.d < b.d ? -1 : 1,
-    );
-    $("#lpick").innerHTML = P.map(
-      (l) =>
-        `<div class="pk"><div class="nm"><span class="tagc">${esc(l.c)}</span>${esc(l.t)}<small style="color:var(--mut)"> ${ldt(l.d)}</small></div><button class="x" type="button" data-lr="${l.id}" aria-label="削除">×</button></div>`,
-    ).join("");
     drawLM();
   }
   function liveTitle(s) {
@@ -603,13 +686,6 @@
     if (!b) return;
     const id = b.dataset.la;
     S.lives = S.lives.includes(id) ? S.lives.filter((x) => x !== id) : [...S.lives, id];
-    drawLives();
-    upd();
-  };
-  $("#lpick").onclick = (e) => {
-    const b = e.target.closest("[data-lr]");
-    if (!b) return;
-    S.lives = S.lives.filter((x) => x !== b.dataset.lr);
     drawLives();
     upd();
   };
@@ -721,24 +797,12 @@
     if (!b) return;
     const k = b.dataset.ea;
     if (S.evs.some((x) => x.k === k)) S.evs = S.evs.filter((x) => x.k !== k);
-    else S.evs.push({ k, n: 1 });
+    else S.evs.push({ k });
     drawEvList();
     drawPick();
     upd();
   };
   $("#epick").onclick = (e) => {
-    const s = e.target.closest("[data-es]");
-    if (s) {
-      const it = S.evs.find((x) => x.k === s.dataset.es);
-      if (it) {
-        const n = +s.dataset.n;
-        it.n = it.n === n ? 0 : n;
-      }
-      drawPick();
-      drawEM();
-      upd();
-      return;
-    }
     const x = e.target.closest("[data-ex]");
     if (x) {
       S.evs = S.evs.filter((v) => v.k !== x.dataset.ex);
@@ -789,9 +853,10 @@
       const qq = nk($(q).value),
         f = $(u).value;
       const r = src.filter((s) => (!qq || s.s.includes(qq)) && match(s, f));
+      const CAP = 150;
       $(list).innerHTML = r.length
         ? r
-            .slice(0, 150)
+            .slice(0, CAP)
             .map((s, i, a) => {
               const hd = s.g && (i === 0 || a[i - 1].g !== s.g) ? `<div class="lg">${esc(s.g)}</div>` : "";
               const on = S[key].some((x) => x.t === s.t);
@@ -800,7 +865,10 @@
                 `<div class="it"><div class="nm">${esc(s.t)}<small>${s.d ? esc(s.d) + "　" : ""}${esc(s.u)}</small></div><button class="btn sm${on ? "" : " pri"}" type="button" data-a="${esc(s.t)}" data-u="${esc(s.u)}">${on ? "選択中" : "選ぶ"}</button></div>`
               );
             })
-            .join("")
+            .join("") +
+          (r.length > CAP
+            ? `<div class="empty">ほか${r.length - CAP}件あります。検索やユニットで絞り込んでください。</div>`
+            : "")
         : '<div class="empty">見つかりませんでした。下の欄から直接入力できます。</div>';
     };
     const drawP = () => {
@@ -853,6 +921,7 @@
       const t = b.dataset.a;
       if (S[key].some((x) => x.t === t)) S[key] = S[key].filter((x) => x.t !== t);
       else if (S[key].length < MAX) S[key].push({ t, u: b.dataset.u });
+      else notice(`選べるのは${MAX}件までです。ほかを外してから選んでください。`);
       draw();
       drawP();
       upd();
@@ -867,7 +936,9 @@
     };
     $(ca).onclick = () => {
       const t = $(cn).value.trim();
-      if (!t || S[key].length >= MAX) return;
+      if (!t) return;
+      if (S[key].some((x) => x.t === t)) return notice("同じ名前のものがもう追加されています。");
+      if (S[key].length >= MAX) return notice(`追加できるのは${MAX}件までです。`);
       S[key].push({ t, u: "" });
       $(cn).value = "";
       draw();
@@ -958,7 +1029,8 @@
       .join("");
   };
   const addLic = (t) => {
-    if (!t || S.lic.length >= 12) return;
+    if (!t) return;
+    if (S.lic.length >= 12) return notice("資格・免許は12件まで追加できます。");
     S.lic.push({ t, d: $("#lid").get() });
     $("#lid").clear();
     drawLic();
@@ -1012,7 +1084,9 @@
     };
     $(ca).onclick = () => {
       const t = $(cn).value.trim();
-      if (!t || S[key].length >= 6) return;
+      if (!t) return;
+      if (S[key].some((x) => x.t === t)) return notice("同じ名前のものがもう追加されています。");
+      if (S[key].length >= 6) return notice("追加できるのは6件までです。");
       S[key].push({ t, u: "" });
       $(cn).value = "";
       draw();
@@ -1063,56 +1137,12 @@
     location.reload();
   };
 
-  /* ---- MVタイル ---- */
-  const UC = {
-    fine: "#c8a43a",
-    Trickstar: "#d8354a",
-    流星隊: "#e2702a",
-    ALKALOID: "#3b86cf",
-    Eden: "#5a3aa3",
-    Valkyrie: "#7d1d3c",
-    "2wink": "#ee86b0",
-    "Crazy:B": "#e8a805",
-    UNDEAD: "#4f4f58",
-    "Ra*bits": "#f08fb0",
-    紅月: "#b01f2a",
-    "MELLOW DEAR US": "#b8688f",
-    Knights: "#27477f",
-    Switch: "#1fa597",
-    MaM: "#2f9156",
-    "Double Face": "#3a3a44",
-    "Special for Princess!": "#ff79b2",
-    ESオールスターズ: "",
-    ドリームスターズ: "",
-  };
-  const CHU = {};
-  Object.values(CH).forEach((c) => (CHU[c.f.replace(/\s/g, "")] = c.u));
-  function mvCols(u) {
-    u = u || "";
-    if (/ESオールスターズ|ドリームスターズ/.test(u)) return ["#d8354a", "#e8a805", "#1fa597", "#3b86cf", "#5a3aa3"];
-    if (CHU[u] && UC[CHU[u]]) return [UC[CHU[u]]];
-    const hits = Object.keys(UC)
-      .filter((k) => UC[k] && u.includes(k))
-      .map((k) => [u.indexOf(k), k])
-      .sort((a, b) => a[0] - b[0])
-      .map((x) => UC[x[1]]);
-    return hits.length ? hits.slice(0, 3) : ["#6a5acd", "#a8548f"];
-  }
+  /* ---- スクショのタイル ---- */
   function plainTile(s) {
     const c = colOf();
     const bg = s.img ? `background-image:url(${s.img})` : `background:linear-gradient(135deg,${c},${c}99)`;
     return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${esc(s.t)}</div></div>`;
   }
-  function mvTile(s) {
-    const c = mvCols(s.u);
-    const bg = s.img
-      ? `background-image:url(${s.img})`
-      : c.length > 1
-        ? `background:linear-gradient(135deg,${c.join(",")})`
-        : `background:linear-gradient(135deg,${c[0]},${c[0]}cc)`;
-    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : `<b>▶</b><i>${esc(s.u || "")}</i>`}</div><div class="s-mc">${esc(s.t)}</div></div>`;
-  }
-
   /* ---- シート描画 ---- */
   const splitYM = (v) => {
     if (!v) return ["", ""];
@@ -1340,7 +1370,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
       sh.innerHTML = y ? sheetHTML(true) : t;
       lastY = y;
       const pl = $("#pvl");
-      if (pl) pl.textContent = `プレビュー（${y ? "横長" : "縦長"}・実際の画像は横${y ? 2160 : 1080}px）`;
+      if (pl) pl.textContent = `プレビュー（${y ? "横長" : "縦長"}・画像は横2160px）`;
     }
     fit();
     save();
@@ -1372,6 +1402,8 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
 
   /* ---- 画像化 ---- */
   let blob = null;
+  /* 書き出す倍率：画像の横幅が2160pxになるようにする（縦長1080→2倍、横長2160→等倍） */
+  const IMG_SCALE = (w) => 2160 / w;
   async function make() {
     const m = $("#mdl");
     m.classList.add("on");
@@ -1379,6 +1411,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     $("#mstat").textContent = "画像を作っています…";
     $("#mimg").hidden = true;
     $("#mmsg").textContent = "";
+    blob = null;
     const txt = `${S.nm ? S.nm + "の" : ""}ES履歴書${S.top === "__all" ? "（最推し：みんな大好き）" : S.top === "__free" && (S.topTxt || "").trim() ? "（最推し：" + S.topTxt.trim() + "）" : S.top && CH[S.top] ? "（最推し：" + CH[S.top].f + "）" : ""}\n#ES履歴書`;
     $("#mx").href = "https://x.com/intent/post?text=" + encodeURIComponent(txt);
     if (typeof html2canvas !== "function") {
@@ -1397,7 +1430,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
       c.style.boxShadow = "none";
       host.appendChild(c);
       const cv = await html2canvas(c, {
-        scale: 2,
+        scale: IMG_SCALE(c.offsetWidth),
         backgroundColor: "#ffffff",
         logging: false,
         useCORS: true,
@@ -1407,9 +1440,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
       });
       host.innerHTML = "";
       const url = cv.toDataURL("image/png");
-      cv.toBlob((b) => {
-        blob = b;
-      });
+      blob = await new Promise((res) => cv.toBlob(res, "image/png"));
       $("#mimg").src = url;
       $("#mimg").hidden = false;
       $("#mstat").hidden = true;
@@ -1429,7 +1460,10 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
   });
   $("#mcp").onclick = async () => {
     try {
-      if (!blob) throw 0;
+      if (!blob) {
+        $("#mmsg").textContent = "画像を作っている途中です。少し待ってからもう一度押してください。";
+        return;
+      }
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       $("#mmsg").textContent = "コピーしました。投稿画面に貼り付けできます。";
     } catch (e) {

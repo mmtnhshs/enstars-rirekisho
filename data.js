@@ -269,29 +269,29 @@ const EVRAW = `2020-03-31|新星団★輝きのBIGBANG！|スバル|
 2026-11-30|ワールドツアー編／AREA08 Eden VS UNDEAD||Eden,UNDEAD`;
 
 /* 楽曲：ユニット>曲名|曲名|... */
-const SGRAW = `Trickstar>CHERRY HAPPY STREAM|Welcome to the Trickstar Night☆|Infinite Star|1st SING-ALONG☆|ONLY YOUR STARS！（Trickstar Ver.）|HEART→BEATER!!!!|BIGBANG REFLECTION!!|BREAKTHROUGH!|虹色のSeasons|Daydream×Reality|Rebellion Star|Finder Girl|Romantic Xday!|Unstoppable Love!|幸せの歌|ワチャガナドゥ？
-fine>Miracle Dream Traveler|RAINBOW CIRCUS|恋はプリマヴェーラ！|Holy Angel's Carol|羽ばたきのフォルティシモ|Neo Sanctuary|始まりのファンタジア|The Tempest Night|Angelic Grace|Never-ending Stage!!!!|Musica Vita! -ムジカ・ヴィータ-|終わらないシンフォニア|Feathers of Ark|Dreaming Ocean|Ghostic Treat House|Fairy Tale Library
-流星隊>流星花火|GROWING STARRY DAYS|アンリミテッド☆パワー!!!!!|SUPER NOVA REVOLU5TAR|彗星HALATION|WILDLAND SURVIVOR|夢ノ咲流星隊歌|天下無敵☆メテオレンジャー！|OVERFLOW LIGHT UP!!!!!|メテオ・スクランブル☆流星隊!|熱血☆流星忍法帖|Colors Arise|Heart Heat Beat|RELAX PARADISE|NEW DAYBREAK|僕らのステラ
+const SGRAW = `Trickstar>CHERRY HAPPY STREAM|Welcome to the Trickstar Night☆|Infinite Star|1st SING-ALONG☆|ONLY YOUR STARS！（Trickstar Ver.）|HEART→BEATER!!!!|BIGBANG REFLECTION!!|BREAKTHROUGH!|虹色のSeasons|Daydream×Reality|Rebellion Star|Finder Girl|Romantic Xday!|Unstoppable Love!|幸せの歌|ワチャガナドゥ？|ONLY YOUR STARS!|CELEBRATE!!
+fine>Miracle Dream Traveler|RAINBOW CIRCUS|恋はプリマヴェーラ！|Holy Angel's Carol|羽ばたきのフォルティシモ|Neo Sanctuary|始まりのファンタジア|The Tempest Night|Angelic Grace|Never-ending Stage!!!!|Musica Vita! -ムジカ・ヴィータ-|終わらないシンフォニア|Feathers of Ark|Dreaming Ocean|Ghostic Treat House|Fairy Tale Library|RED GARDEN
+流星隊>流星花火|GROWING STARRY DAYS|アンリミテッド☆パワー!!!!!|SUPER NOVA REVOLU5TAR|彗星HALATION|WILDLAND SURVIVOR|夢ノ咲流星隊歌|天下無敵☆メテオレンジャー！|OVERFLOW LIGHT UP!!!!!|メテオ・スクランブル☆流星隊!|熱血☆流星忍法帖|Colors Arise|Heart Heat Beat|RELAX PARADISE|NEW DAYBREAK|僕らのステラ|BREAK THE NORM
 ALKALOID>Living on the edge|Kiss of Life|翼モラトリアム|You're Speculation|コトノハカンタービレ|Distorted Heart|Black Out See Saw|Hysteric Humanoid|Believe 4 leaves|UNDYING HOLY LOVE|SunnyTrip Summer|Across the universe|VERMILION
-Eden>Dance in the Apocalypse|楽園追放 -Faith Conquest-|Awakening Myth|THE GENESIS|EXCEED|Psyche's Butterfly|Absolute Perfection|大いなる愛の前に全ては巡り来る|Deep Eclipse|円環のRefraction|KEEP OUT
+Eden>Dance in the Apocalypse|楽園追放 -Faith Conquest-|Awakening Myth|THE GENESIS|EXCEED|Psyche's Butterfly|Absolute Perfection|大いなる愛の前に全ては巡り来る|Deep Eclipse|円環のRefraction|KEEP OUT|EMBRACE
 Adam（Eden）>The Beast of the End|Ruler's Truth|Melting Rouge Soul
 Eve（Eden）>Sunlit Smile!|Trap For You|Ruby Love
 Valkyrie>魅惑劇|Mémoire Antique|Eternal Weaving|Last Lament|今宵月の館にて|礼賛歌|凱旋歌|Acanthe|祝福のLibrary|麗しのナイチンゲール|Le temps des fleurs|星の鳴動響きし時に|幸福論|迷宮電子回廊
-2wink>歓迎☆トゥ・ウィンク雑技団|来来☆2winkイリュージョン|Play "Tag"|Twin Wedding Vows|POLYPHONIC WORLD|トゥウィンクル空中戦|2winkle Star Beat☆|Fighting Dreamer|Mischievous Party Time!!|シュガー・スパイス方程式|Love×me⇄monsteR|Swee2wink Love Letter|ハートプリズム・シンメトリー|TRICK with TREAT!! with UNDEAD|Turbulent Storm
-Crazy:B>RISKY VENUS|Be The Party Bee!|PARANOIA STREET|Helter-Spider|Foolish Alien|Noisy：Beep|Honeycomb Summer|UTAKATA DANCE FLOOR|Crazy Roulette|Crazy Anthem|ハニートラップ・マリアージュ|NA NA NA SUMMER NIGHT BeeAT
-UNDEAD>IMMORAL WORLD|Nightless World|Darkness 4|FORBIDDEN RAIN|DESTRUCTION ROAD|Wanderlust Sailing|Savage Love Affair|SWINGIN' PARONIRIA|Gate of the Abyss|Valentine Eve's Nightmare|Melody in the Dark|ハニーミルクはお好みで|罪の底|Resurrection of Soul|Sustain Memories
-Ra*bits>Dream Collection|野うさぎマーチ♪|メルティ♡キッチン|Love Ra*bits Party!!|Joyful×Box*|Milky Starry Charm|メイド・イン・トキメキ♪|ハレノヒSugar Wave|うさぎの森の音楽会|JUMPIN' LUCK BEAT|RaRaRa＊Station!|ヒカリスペクトル|FALLIN' LOVE=IT'S WONDERLAND|Love it Love it|パラレルメイズ
-紅月>紅月いろは唄|夜空、然りとて鵲は|剣戟の舞|祭夜絵巻|百花繚乱、紅月夜|薄紅色の約束|LOUDEST BUGS|月下無双、紅の舞|斬 ―決意ノ刃―|夏鳥の詩 ―サマーバード―|金色千夜夢舞台|天翔KAGETSU|絲|月光奇譚
-MELLOW DEAR US>BUBBLE GUM DANCE|Dear World
-Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|We'll be "Knights"|Knights the Phantom Thief|Article of Faith|Fight for Judge|Voice of Sword|Secret Masquerade|Luminous Crown|Heart Collector|Or the Beautiful Golden Drop|Wonderful Happiness|Promise Swords|Castle of my Heart|Coruscate Breeze
+2wink>歓迎☆トゥ・ウィンク雑技団|来来☆2winkイリュージョン|Play "Tag"|Twin Wedding Vows|POLYPHONIC WORLD|トゥウィンクル空中戦|2winkle Star Beat☆|Fighting Dreamer|Mischievous Party Time!!|シュガー・スパイス方程式|Love×me⇄monsteR|Swee2wink Love Letter|ハートプリズム・シンメトリー|TRICK with TREAT!! with UNDEAD|Turbulent Storm|SPLASHING WHIRLPOOL!!
+Crazy:B>RISKY VENUS|Be The Party Bee!|PARANOIA STREET|Helter-Spider|Foolish Alien|Noisy：Beep|Honeycomb Summer|UTAKATA DANCE FLOOR|Crazy Roulette|Crazy Anthem|ハニートラップ・マリアージュ|NA NA NA SUMMER NIGHT BeeAT|指先のアリアドネ
+UNDEAD>IMMORAL WORLD|Nightless World|Darkness 4|FORBIDDEN RAIN|DESTRUCTION ROAD|Wanderlust Sailing|Savage Love Affair|SWINGIN' PARONIRIA|Gate of the Abyss|Valentine Eve's Nightmare|Melody in the Dark|ハニーミルクはお好みで|罪の底|Resurrection of Soul|Sustain Memories|RAMBLING MOON
+Ra*bits>Dream Collection|野うさぎマーチ♪|メルティ♡キッチン|Love Ra*bits Party!!|Joyful×Box*|Milky Starry Charm|メイド・イン・トキメキ♪|ハレノヒSugar Wave|うさぎの森の音楽会|JUMPIN' LUCK BEAT|RaRaRa＊Station!|ヒカリスペクトル|FALLIN' LOVE=IT'S WONDERLAND|Love it Love it|パラレルメイズ|HAO♡RABI
+紅月>紅月いろは唄|夜空、然りとて鵲は|剣戟の舞|祭夜絵巻|百花繚乱、紅月夜|薄紅色の約束|LOUDEST BUGS|月下無双、紅の舞|斬 ―決意ノ刃―|夏鳥の詩 ―サマーバード―|金色千夜夢舞台|天翔KAGETSU|絲|月光奇譚|百花繚乱、紅月夜（2025 ver.）|炎纏焰踊千変万火
+MELLOW DEAR US>BUBBLE GUM DANCE|Dear World|Mellow Addiction
+Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|We'll be "Knights"|Knights the Phantom Thief|Article of Faith|Fight for Judge|Voice of Sword|Secret Masquerade|Luminous Crown|Heart Collector|Or the Beautiful Golden Drop|Wonderful Happiness|Promise Swords|Castle of my Heart|Coruscate Breeze|Little Romance
 Switch>オモイノカケラ|Knockin' Fantasy|Galaxy Destiny|Temptation Magic|エメラルドプラネット|I "Witch" You A Happy Halloween!|イースター・カーニバル|Magic for your "Switch"|Romancing Cruise|Chocola-Tic After School|Brilliant Smile|A little bit UP!!|Wish upon a MUSIC!!|Switching Journey|Seven Days "Prismagic"
-MaM>Blooming World|君印 Be Ambitious!!|Festive!|愉快痛快 That's alright!|ハロウィン・ランデブー|ハンズクラフト|Light on the Orbit|HELLO, NEW YEAR!
-Double Face>Stippling|=EYE=|No name yet|Bye-Bye Buddy|ネビュラ
-Special for Princess!>ベリイ・ベリイ・スイート・ホワイト♡|メランコリーを駆け抜けろ♥|Be My Princess♡|しょーがいゼッタイそーあい宣言♥|スキスキハンター♡
+MaM>Blooming World|君印 Be Ambitious!!|Festive!|愉快痛快 That's alright!|ハロウィン・ランデブー|ハンズクラフト|Light on the Orbit|HELLO, NEW YEAR!|ラスト・ページ
+Double Face>Stippling|=EYE=|No name yet|Bye-Bye Buddy|ネビュラ|Secret of Metropolis
+Special for Princess!>ベリイ・ベリイ・スイート・ホワイト♡|メランコリーを駆け抜けろ♥|Be My Princess♡|しょーがいゼッタイそーあい宣言♥|スキスキハンター♡|Nightmare Syndrome♡
 全員曲>Walk with your smile|BRAND NEW STARS!!|BRIGHTEST STARS!!|Surprising Thanks!!|ONLY YOUR STARS!（10th Anniversary Mix）|FUSIONIC STARS!!|CALL YOUR NAME!!|One with One|LIMIT BREAK DREAMERS`;
 
 /* 楽曲（シャッフル・コラボほか）：曲名>歌唱|... */
-const SGX = `Midnight Butlers>XXVeil|LOCK YOUR GAZE>MODE／D|Sweet Sweet White Song>Branco|朧>みか・創・凛月・つむぎ|Genuine Revelation>旧fine|聖少年遊戯>旧Valkyrie|ムーンライトディスコ>月都スペクタクル|ハム太郎とっとこうた>Ra*bits＆流星隊|LEMON SQUASH CHEERS!>Crazy:B×2wink|ハナニナレ！>Jin & Akiomi|Rainbow Stairway>Jin & Akiomi|プロローグのそのあとへ>Dream Diary|Crush of Judgment>ナイトキラーズ|Have you been naughty or nice？>Flambé|セイクリッド ルイン>鉄虎・敬人・斑・カンナ|フュージョン>DI:Verse|Deep into you>Neptu|辻風に吹かれて>MaM with team 牛若丸|Eccentric Party Night!!>五奇人|両片思いの交差点で、君にまた逢いたくて>Love∞Scramble|B100d Hunter>真・マヨイ・茨・燐音|Graceful Punishment>Cascade of…|パラダイム・リバーシ！>Puffy☆Bunny|（RE）PLAY>Eden＆Trickstar|デートプランA to Z>√AtoZ|僕のウィーク・ポイント>SPRINT・ING!|Death Game Holic>デッドマンズ|ROCK ROAR>デッドマンズ|エンドレスヴィーデ>フラタニティ|スターライトパレード>fine＆Knights|夜に駆ける>ALKALOID＆Double Face|セツナDrops>TearS|Ai☆$!!>GODASH|喪失寓意 -LOST BALLADE->M∀N∀|堕天使たちの晩餐会>Ha/Lo|キセキ>Trickstar＆Eden|PERFECTLY-IMPERFECT>UNDEAD×紅月|ペルソナアビス>海底クイーンラビリンス|ポケットに宇宙>Ra*bits×Double Face|クマクマレスＱ>レスQベアズ|催花雨の片道切符>Lancetta|Stars′ Ensemble！>夢ノ咲ドリームスターズ|Aisle, be with you>Ring.A.Bell|それは残像の消失点>null|青春Emergency>流星隊×Knights|Fight Is Only Fate>下天衆|U.S.A.>Crazy:B＆UNDEAD|瞬きSign☆>PIKAPIKA|勇侠青春謳>Valkyrie＆紅月|Ringing evil phone>EVIL NUM+|あんさんぶるトレーニング>STAR TRAINER|Twilight Pentagram>オルタード|Crossing×Heart>Trickstar×fine|君恋志願>瑠璃茉莉|らびゅ&ピース伝説>PM6:∞|SAKE OF LOVE>ALKALOID＆Crazy:B|Noir Neige>La Mort|Artistic Partisan>ALKALOID×Valkyrie|Dawning Angels>fine-O|Life is so Dramatic!!>SCREEN10|Tell Your World>Switch＆2wink with 初音ミク＆鏡音リン・レン|フラジール>ALKALOID with 東雲彰人＆青柳冬弥|KING>Crazy:B with 天馬司＆神代類`;
+const SGX = `Midnight Butlers>XXVeil|LOCK YOUR GAZE>MODE／D|Sweet Sweet White Song>Branco|朧>みか・創・凛月・つむぎ|Genuine Revelation>旧fine|聖少年遊戯>旧Valkyrie|ムーンライトディスコ>月都スペクタクル|ハム太郎とっとこうた>Ra*bits × 流星隊|LEMON SQUASH CHEERS!>Crazy:B × 2wink|ハナニナレ！>Jin & Akiomi|Rainbow Stairway>Jin & Akiomi|プロローグのそのあとへ>Dream Diary|Crush of Judgment>ナイトキラーズ|Have you been naughty or nice？>Flambé|セイクリッド ルイン>鉄虎・敬人・斑・カンナ|フュージョン>DI:Verse|Deep into you>Neptu|辻風に吹かれて>MaM with team 牛若丸|Eccentric Party Night!!>五奇人|両片思いの交差点で、君にまた逢いたくて>Love∞Scramble|B100d Hunter>真・マヨイ・茨・燐音|Graceful Punishment>Cascade of…|パラダイム・リバーシ！>Puffy☆Bunny|（RE）PLAY>Eden × Trickstar|デートプランA to Z>√AtoZ|僕のウィーク・ポイント>SPRINT・ING!|Death Game Holic>デッドマンズ|ROCK ROAR>デッドマンズ|エンドレスヴィーデ>フラタニティ|スターライトパレード>fine × Knights|夜に駆ける>ALKALOID × Double Face|セツナDrops>TearS|Ai☆$!!>GODASH|喪失寓意 -LOST BALLADE->M∀N∀|堕天使たちの晩餐会>Ha/Lo|キセキ>Trickstar × Eden|PERFECTLY-IMPERFECT>UNDEAD × 紅月|ペルソナアビス>海底クイーンラビリンス|ポケットに宇宙>Ra*bits × Double Face|クマクマレスＱ>レスQベアズ|催花雨の片道切符>Lancetta|Stars' Ensemble!>夢ノ咲ドリームスターズ|Aisle, be with you>Ring.A.Bell|それは残像の消失点>null|青春Emergency>流星隊 × Knights|Fight Is Only Fate>下天衆|U.S.A.>Crazy:B × UNDEAD|瞬きSign☆>PIKAPIKA|勇侠青春謳>Valkyrie × 紅月|Ringing evil phone>EVIL NUM+|あんさんぶるトレーニング>STAR TRAINER|Twilight Pentagram>オルタード|Crossing×Heart>Trickstar × fine|君恋志願>瑠璃茉莉|らびゅ&ピース伝説>PM6:∞|SAKE OF LOVE>ALKALOID × Crazy:B|Noir Neige>La Mort|Artistic Partisan>ALKALOID × Valkyrie|Dawning Angels>fine-O|Life is so Dramatic!!>SCREEN10|Tell Your World>Switch × 2wink with 初音ミク＆鏡音リン・レン|フラジール>ALKALOID with 東雲彰人＆青柳冬弥|KING>Crazy:B with 天馬司＆神代類|CIVIL WAR>紅月 VS Crazy:B|Unbalanced Triangle>Knights VS Trickstar|The・プリティカルパレード♪>Special for Princess! VS Ra*bits|Stranger's Sun>MELLOW DEAR US VS Valkyrie|E.V.O.L.U.T.I.O.N.>ALKALOID VS Switch|狂怪ノ怨黙-キョウカイノエンモク->MaM VS fine|GET THE WIN>2wink VS 流星隊|Ludus Purgatorii>Eden VS UNDEAD|Majestic Magic>Switch × Eden|FIST OF SOUL>舞闘会|Heart aid Cafeteria>BLEND+|It's (k)not lov?>B・O・W|BUKUBU NEW STARS!!>バンド『BkuB』|あんさんぶる体操!!>Jin & Akiomi|SCAB>大神晃牙|ESCAPE>伏見弓弦|桜色のクレーム>桜河こはく|ステップアップ進化論>仙石忍|Smiling Flower's Season!>春川宙|I believe "My Confidence">衣更真緒|Far Away Song>乙狩アドニス|ポラリスになりたい>葵ゆうた|世界の片隅から君へ>風早巽|STILL FLAME>朔間零|旅するユリシス>深海奏汰|Noble Breath>巴日和|Poison Ribbon>ユメ|Spicy Smoothie>椎名ニキ|ボクはキャンディポット>ライカ|エヴリシング・エヴリウェア！>天満光`;
 
 /* MV：曲名>歌唱 */
 const MVRAW = `BRAND NEW STARS!!>ESオールスターズ
@@ -357,7 +357,7 @@ OVERFLOW LIGHT UP!!!!!>流星隊
 BREAK THE NORM>流星隊
 Kiss of Life>ALKALOID
 翼モラトリアム>ALKALOID
-You’re Speculation>ALKALOID
+You're Speculation>ALKALOID
 Living on the edge>ALKALOID
 Distorted Heart>ALKALOID
 Believe 4 leaves>ALKALOID
@@ -379,8 +379,8 @@ Absolute Perfection>Eden
 円環のRefraction>Eden
 大いなる愛の前に全ては巡り来る>Eden
 EMBRACE>Eden
-Psyche’s Butterfly>Eden
-Ruler’s Truth>Adam（Eden）
+Psyche's Butterfly>Eden
+Ruler's Truth>Adam（Eden）
 The Beast of the End>Adam（Eden）
 Melting Rouge Soul>Adam（Eden）
 Trap For You>Eve（Eden）
@@ -404,8 +404,8 @@ Le temps des fleurs>Valkyrie
 歓迎☆トゥ・ウィンク雑技団>2wink
 ハートプリズム・シンメトリー>2wink
 2winkle Star Beat☆>2wink
-TRICK with TREAT!!（with UNDEAD）>2wink
-Play “Tag”>2wink
+TRICK with TREAT!! with UNDEAD>2wink
+Play "Tag">2wink
 Mischievous Party Time!!>2wink
 Fighting Dreamer>2wink
 Swee2wink Love Letter>2wink
@@ -422,7 +422,7 @@ RISKY VENUS>Crazy:B
 Honeycomb Summer>Crazy:B
 PARANOIA STREET>Crazy:B
 指先のアリアドネ>Crazy:B
-Noisy:Beep>Crazy:B
+Noisy：Beep>Crazy:B
 Helter-Spider>Crazy:B
 Crazy Anthem>Crazy:B
 NA NA NA SUMMER NIGHT BeeAT>Crazy:B
@@ -434,7 +434,7 @@ Melody in the Dark>UNDEAD
 DESTRUCTION ROAD>UNDEAD
 Darkness 4>UNDEAD
 Gate of the Abyss>UNDEAD
-Valentine Eve’s Nightmare>UNDEAD
+Valentine Eve's Nightmare>UNDEAD
 IMMORAL WORLD>UNDEAD
 Nightless World>UNDEAD
 FORBIDDEN RAIN>UNDEAD
@@ -453,7 +453,7 @@ Dream Collection>Ra*bits
 メルティ♡キッチン>Ra*bits
 メイド・イン・トキメキ♪>Ra*bits
 Love it Love it>Ra*bits
-FALLIN’ LOVE=IT’S WONDERLAND>Ra*bits
+FALLIN' LOVE=IT'S WONDERLAND>Ra*bits
 うさぎの森の音楽会>Ra*bits
 ハレノヒSugar Wave>Ra*bits
 パラレルメイズ>Ra*bits
@@ -463,7 +463,7 @@ RaRaRa＊Station!>Ra*bits
 HAO♡RABI>Ra*bits
 百花繚乱、紅月夜>紅月
 百花繚乱、紅月夜（2025 ver.）>紅月
-斬 ー決意ノ刃ー>紅月
+斬 ―決意ノ刃―>紅月
 剣戟の舞>紅月
 祭夜絵巻>紅月
 薄紅色の約束>紅月
@@ -471,7 +471,7 @@ HAO♡RABI>Ra*bits
 紅月いろは唄>紅月
 月光奇譚>紅月
 夜空、然りとて鵲は>紅月
-夏鳥の詩 -サマーバード->紅月
+夏鳥の詩 ―サマーバード―>紅月
 絲>紅月
 金色千夜夢舞台>紅月
 天翔KAGETSU>紅月（with 滝維吹）
@@ -493,7 +493,7 @@ Castle of my Heart>Knights
 Coruscate Breeze>Knights
 Or the Beautiful Golden Drop>Knights
 Wonderful Happiness>Knights
-We’ll be “Knights”>Knights（レオ・泉）with 凛月・嵐
+We'll be "Knights">Knights（レオ・泉）with 凛月・嵐
 Luminous Crown>Knights
 Heart Collector>Knights
 Secret Masquerade>Knights
@@ -502,13 +502,13 @@ Knockin' Fantasy>Switch
 イースター・カーニバル>Switch
 Galaxy Destiny>Switch
 エメラルドプラネット>Switch
-I “Witch” You A Happy Halloween!>Switch
-Magic for your “Switch”>Switch
+I "Witch" You A Happy Halloween!>Switch
+Magic for your "Switch">Switch
 オモイノカケラ>Switch
 Brilliant Smile>Switch
 A little bit UP!!>Switch
 Romancing Cruise>Switch
-Seven Days “Prismagic”>Switch
+Seven Days "Prismagic">Switch
 Chocola-Tic After School>Switch
 Wish upon a MUSIC!!>Switch
 Switching Journey>Switch
@@ -516,7 +516,7 @@ Blooming World>MaM
 Festive!>MaM
 君印 Be Ambitious!!>MaM
 愉快痛快 That's alright!>MaM
-HELLO，NEW YEAR!>MaM
+HELLO, NEW YEAR!>MaM
 ハンズクラフト>MaM
 ハロウィン・ランデブー>MaM
 Light on the Orbit>MaM
@@ -565,10 +565,10 @@ Aisle, be with you>Ring.A.Bell
 ムーンライトディスコ>月都スペクタクル
 Noir Neige>La Mort
 Life is so Dramatic!!>SCREEN10
-パラダイム・リバーシ!>Puffy☆Bunny
+パラダイム・リバーシ！>Puffy☆Bunny
 FIST OF SOUL>舞闘会
 Heart aid Cafeteria>BLEND+
-Have you been naughty or nice?>Flambé
+Have you been naughty or nice？>Flambé
 あんさんぶるトレーニング>STAR TRAINER
 Twilight Pentagram>オルタード
 Dawning Angels>fine-O
@@ -578,7 +578,7 @@ Ringing evil phone>EVIL NUM+
 瞬きSign☆>PIKAPIKA
 セツナDrops>TearS
 堕天使たちの晩餐会>Ha/Lo
-LOCK YOUR GAZE>MODE/D
+LOCK YOUR GAZE>MODE／D
 僕のウィーク・ポイント>SPRINT・ING!
 Graceful Punishment>Cascade of…
 Deep into you>Neptu

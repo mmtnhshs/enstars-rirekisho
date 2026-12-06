@@ -138,7 +138,9 @@
 
         <section class="pane">
           <h2><b>三</b>経歴</h2>
-          <p class="hint">「ハマった時期」以降の公演とイベントで、参戦率と獲得率を計算します。</p>
+          <p class="hint">
+            「ハマった時期」の翌月以降の公演とイベントで、参戦率と☆5イベント走破率を計算します。年と月の両方を選ぶと反映されます（×で消せます）。
+          </p>
           <div class="row2">
             <div class="fld">
               <span>あんスタをインストールした時期</span>
@@ -183,7 +185,6 @@
           <div class="filt wide"><input type="text" id="lq" placeholder="公演名で検索" /><select id="lu"></select></div>
           <div class="cnt" id="lcnt"></div>
           <div class="list" id="llist"></div>
-          <div id="lpick" hidden></div>
           <div class="cat">リストにない公演を追加</div>
           <div class="inl">
             <input type="text" id="lcn" maxlength="40" placeholder="公演名（例：ES Music Garden）" /><span
@@ -340,7 +341,7 @@
           ><button type="button" class="chip" data-lay="yoko">横長</button>
         </div>
         <div class="pvbar">
-          <p id="pvl">プレビュー（実際の画像は横1080px）</p>
+          <p id="pvl">プレビュー（画像は横2160px）</p>
           <button class="btn pri" id="mk" type="button">画像にする</button>
         </div>
       </aside>
