@@ -1704,7 +1704,7 @@ Sweet&Cool|エス`;
 
 /* ユニットカラー（朱肉の色） */
 const UCOL = {
-  fine: ["#f0b05a"],
+  fine: ["#e4ae66"],
   Trickstar: ["#ff8b0d"],
   流星隊: ["#24004D"],
   ALKALOID: ["#2bb7ca"],
