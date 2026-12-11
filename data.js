@@ -1717,7 +1717,7 @@ const UCOL = {
   紅月: ["#962828"],
   "MELLOW DEAR US": ["#4d2118"],
   Knights: ["#305daa"],
-  Switch: ["#a3ea34"],
+  Switch: ["#7cb620"],
   MaM: ["#5a6964"],
   "Special for Princess!": ["#e6b8d2", "#bda1e6"],
 };
