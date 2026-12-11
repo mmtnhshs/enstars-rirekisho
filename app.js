@@ -838,8 +838,8 @@
     drawLM();
   }
   function liveTitle(s) {
-    if (!s.t) return "";
-    const p = s.p;
+    // 対象の公演がまだない（0／0）ときも、0%と同じ称号を出す
+    const p = s.t ? s.p : 0;
     return p >= 80
       ? "あんスタのすべてを見届けるガチ勢"
       : p >= 50
@@ -855,7 +855,7 @@
   function drawLM() {
     const s = liveStat();
     $("#lm").innerHTML =
-      `<strong>${s.t ? s.p + "%" : "—"}</strong><div>ハマってからの参戦率${S.hama ? "（" + fmtYM(nextYM(S.hama)) + "〜）" : "（ハマった時期が未入力のため全期間）"}<br>${s.a}／${s.t}公演${s.t ? '　称号：<b style="color:var(--acc)">' + liveTitle(s) + "</b>" : ""}<div class="bar"><i style="width:${s.p}%"></i></div></div>`;
+      `<strong>${s.t ? s.p + "%" : "—"}</strong><div>ハマってからの参戦率${S.hama ? "（" + fmtYM(nextYM(S.hama)) + "〜）" : "（ハマった時期が未入力のため全期間）"}<br>${s.a}／${s.t}公演${'　称号：<b style="color:var(--acc)">' + liveTitle(s) + "</b>"}<div class="bar"><i style="width:${s.p}%"></i></div></div>`;
   }
   $("#lcat").onclick = (e) => {
     const b = e.target.closest("[data-cat]");
@@ -1443,7 +1443,7 @@
     const stA = [];
     if (showL)
       stA.push(
-        `<div class="s-st"><b>${ls.t ? ls.p : "—"}<small>${ls.t ? "%" : ""}</small></b><div><strong class="s-sth">ハマってからの参戦率${ls.t ? `<em class="s-ttl">${liveTitle(ls)}</em>` : ""}</strong>${ls.a}／${ls.t}公演${catLine ? "<br>" + catLine : ""}</div></div>`,
+        `<div class="s-st"><b>${ls.t ? ls.p : "—"}<small>${ls.t ? "%" : ""}</small></b><div><strong class="s-sth">ハマってからの参戦率<em class="s-ttl">${liveTitle(ls)}</em></strong>${ls.a}／${ls.t}公演${catLine ? "<br>" + catLine : ""}</div></div>`,
       );
     if (showT)
       stA.push(
