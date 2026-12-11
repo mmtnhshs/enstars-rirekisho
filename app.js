@@ -1508,6 +1508,30 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") $("#mdl").classList.remove("on");
   });
+  /* 画像をダウンロード（ファイル名は ES履歴書_年月日.png） */
+  $("#mdlb").onclick = () => {
+    if (!blob) {
+      $("#mmsg").textContent = "画像を作っている途中です。少し待ってからもう一度押してください。";
+      return;
+    }
+    try {
+      const d = new Date();
+      const name = `ES履歴書_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.png`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      $("#mmsg").textContent =
+        "ダウンロードしました。うまく保存できないときは、画像を長押し（右クリック）して保存してください。";
+    } catch (e) {
+      $("#mmsg").textContent =
+        "この環境ではダウンロードできませんでした。画像を長押し（右クリック）して保存してください。";
+    }
+  };
   $("#mcp").onclick = async () => {
     try {
       if (!blob) {
