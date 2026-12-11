@@ -1367,6 +1367,8 @@
     const bg = s.img ? `background-image:url(${s.img})` : `background:linear-gradient(135deg,${c},${c}99)`;
     return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${mark ? `<span>${mark}</span>` : ""}<span>${capT(s.t, kind)}</span></div></div>`;
   }
+  // ▶ は文字だと iPhone の画像で絵文字になってしまうので、CSS の三角で描く
+  const TRI = '<span class="tri" aria-hidden="true"></span>';
   // 歌唱の表示：Adam・Eve の後ろの「（Eden）」は出さない（データ上は区分のために残す）
   function uDisp(u) {
     return String(u || "").replace(/^(Adam|Eve)（Eden）$/, "$1");
@@ -1560,7 +1562,9 @@
       const im = a.filter((s) => s.img),
         tx = a.filter((s) => !s.img);
       return `<div class="s-gal s-gal-${kind}${half ? " s-half" : ""}">${
-        im.length ? `<div class="s-tiles">${im.map((s) => plainTile(s, mark, kind)).join("")}</div>` : ""
+        im.length
+          ? `<div class="s-tiles">${im.map((s) => plainTile(s, kind === "mv" ? mark : "", kind)).join("")}</div>`
+          : ""
       }${
         tx.length
           ? `<div class="s-txt${tx.length > 3 && !half ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(uDisp(s.u))}</i>` : ""}</div>`).join("")}</div>`
@@ -1578,7 +1582,7 @@
       return tx ? (im ? tw + 22 + 200 : 0) <= HALF_W : tw <= HALF_W;
     };
     const GS = [
-      ["好きなMV", S.mvs, "▶", 1, "mv"],
+      ["好きなMV", S.mvs, TRI, 1, "mv"],
       ["好きな衣装", S.cos, "・", 0, "cos"],
       ["好きなカード", S.card, "・", 0, "card"],
     ].filter((g) => g[1].length);
