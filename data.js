@@ -287,7 +287,7 @@ Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|Knights the Phantom Thi
 Switch>オモイノカケラ|Knockin' Fantasy|Galaxy Destiny|Temptation Magic|エメラルドプラネット|I "Witch" You A Happy Halloween!|イースター・カーニバル|Magic for your "Switch"|Romancing Cruise|Chocola-Tic After School|Brilliant Smile|A little bit UP!!|Wish upon a MUSIC!!|Switching Journey|Seven Days "Prismagic"
 MaM>Blooming World|君印 Be Ambitious!!|Festive!|愉快痛快 That's alright!|ハロウィン・ランデブー|ハンズクラフト|Light on the Orbit|HELLO, NEW YEAR!|ラスト・ページ
 Double Face>Stippling|=EYE=|No name yet|Bye-Bye Buddy|ネビュラ|Secret of Metropolis
-Special for Princess!>ベリイ・ベリイ・スイート・ホワイト♡|メランコリーを駆け抜けろ♥|Be My Princess♡|しょーがいゼッタイそーあい宣言♥|スキスキハンター♡|Nightmare Syndrome♡
+Special for Princess!>ベリイ・ベリイ・スイート・ホワイト♡|メランコリーを駆け抜けろ♥|Be My Princess♡|しょーがいゼッタイそーあい宣言♥|スキスキハンター♡|Nightmare Syndrome♡|きみはおんりぃ、わんっ♡|聖夜のギフトは欲張りに♥|ハピ・ム・CHU♡
 全員曲>Walk with your smile|BRAND NEW STARS!!|BRIGHTEST STARS!!|Surprising Thanks!!|ONLY YOUR STARS!（10th Anniversary Mix）|FUSIONIC STARS!!|CALL YOUR NAME!!|One with One|LIMIT BREAK DREAMERS`;
 
 /* 楽曲（シャッフル・コラボほか）：曲名>歌唱|... */
@@ -1723,6 +1723,6 @@ const UCOL = {
 
 /* 区分の手動指定（歌唱に with などが付いていても、このユニットとして並べる。"シャッフル" はシャッフル・コラボ・その他へ） */
 const CATFIX = {
-  mv: { 天翔KAGETSU: "紅月", 辻風に吹かれて: "MaM" },
-  song: { 辻風に吹かれて: "MaM", 天翔KAGETSU: "紅月" },
+  mv: {"天翔KAGETSU": "紅月", "辻風に吹かれて": "MaM"},
+  song: {"辻風に吹かれて": "MaM", "天翔KAGETSU": "紅月"},
 };
