@@ -1707,7 +1707,8 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     });
 
   /* ---- 画像化 ---- */
-  let blob = null;
+  let blob = null,
+    postTxt = "";
   /* 書き出す倍率：画像の横幅が2160pxになるようにする（縦長1080→2倍、横長2160→等倍） */
   const IMG_SCALE = (w) => 2160 / w;
   async function make() {
@@ -1719,6 +1720,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     $("#mmsg").textContent = "";
     blob = null;
     const txt = `${S.nm ? S.nm + "の" : ""}ES履歴書${S.top === "__all" ? "（最推し：みんな大好き）" : S.top === "__free" && (S.topTxt || "").trim() ? "（最推し：" + S.topTxt.trim() + "）" : S.top && CH[S.top] ? "（最推し：" + CH[S.top].f + "）" : ""}\n#ES履歴書`;
+    postTxt = txt;
     $("#mx").href = "https://x.com/intent/post?text=" + encodeURIComponent(txt);
     if (typeof html2canvas !== "function") {
       $("#mstat").textContent =
@@ -1821,6 +1823,52 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
       $("#mmsg").textContent = "コピーしました。投稿画面に貼り付けできます。";
     } catch (e) {
       $("#mmsg").textContent = "この環境ではコピーできませんでした。画像を長押し（右クリック）して保存してください。";
+    }
+  };
+
+  /* Xで投稿する：
+     スマホなど共有機能が使えるときは、画像と文面を共有シートに渡す（共有先でXを選ぶと画像付きで投稿画面が開く）。
+     使えないとき（パソコンなど）は、画像をクリップボードにコピーしてから投稿画面を開く。 */
+  let shareOff = false;
+  $("#mx").onclick = (e) => {
+    if (!blob) {
+      e.preventDefault();
+      $("#mmsg").textContent = "画像を作っている途中です。少し待ってからもう一度押してください。";
+      return;
+    }
+    const d = new Date();
+    const file = new File([blob], `ES履歴書_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.png`, {
+      type: "image/png",
+    });
+    let can = false;
+    try {
+      can = !shareOff && !!navigator.canShare && navigator.canShare({ files: [file] });
+    } catch (_) {}
+    if (can) {
+      e.preventDefault();
+      navigator
+        .share({ files: [file], text: postTxt })
+        .then(() => ($("#mmsg").textContent = ""))
+        .catch((err) => {
+          if (err && err.name === "AbortError") return; // 共有シートを閉じただけ
+          shareOff = true;
+          $("#mmsg").textContent =
+            "この環境では画像付きで共有できませんでした。もう一度「Xで投稿する」を押すと投稿画面が開くので、保存した画像を添付してください。";
+        });
+      return;
+    }
+    // パソコンなど：画像をコピーしてから、リンクのとおり投稿画面を開く
+    try {
+      navigator.clipboard
+        .write([new ClipboardItem({ "image/png": blob })])
+        .then(() => {
+          $("#mmsg").textContent = "画像をコピーしました。開いた投稿画面に貼り付けてください（Ctrl+V／⌘+V）。";
+        })
+        .catch(() => {
+          $("#mmsg").textContent = "画像は自動で付けられないので、保存した画像を投稿画面で添付してください。";
+        });
+    } catch (_) {
+      $("#mmsg").textContent = "画像は自動で付けられないので、保存した画像を投稿画面で添付してください。";
     }
   };
 
