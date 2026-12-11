@@ -1726,7 +1726,10 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     $("#mimg").hidden = true;
     $("#mmsg").textContent = "";
     blob = null;
-    const txt = `${S.nm ? S.nm + "の" : ""}ES履歴書${S.top === "__all" ? "（最推し：みんな大好き）" : S.top === "__free" && (S.topTxt || "").trim() ? "（最推し：" + S.topTxt.trim() + "）" : S.top && CH[S.top] ? "（最推し：" + CH[S.top].f + "）" : ""}\n#ES履歴書`;
+    // 投稿文の最後にサイトのURLを入れる（Claude上で開いていても公開ページのURL）
+    const SITE_URL = "https://mmtnhshs.github.io/enstars-rirekisho/";
+    const txt0 = `${S.nm ? S.nm + "の" : ""}ES履歴書${S.top === "__all" ? "（最推し：みんな大好き）" : S.top === "__free" && (S.topTxt || "").trim() ? "（最推し：" + S.topTxt.trim() + "）" : S.top && CH[S.top] ? "（最推し：" + CH[S.top].f + "）" : ""}\n#ES履歴書`;
+    const txt = txt0 + "\n" + SITE_URL;
     postTxt = txt;
     $("#mx").href = "https://x.com/intent/post?text=" + encodeURIComponent(txt);
     if (typeof html2canvas !== "function") {
