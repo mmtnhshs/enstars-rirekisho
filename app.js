@@ -620,12 +620,20 @@
     CROP(f, 3, 4, 600, 0.88, (u) => {
       if (!u) return;
       S.ph = u;
+      showPh();
       upd();
     });
   };
+  // 写真の状態（ファイル欄は使い終わるとすぐ空にするので、自前で表示する）
+  function showPh() {
+    $("#phs").textContent = S.ph ? "設定済み" : "未設定";
+    $("#phx").hidden = !S.ph;
+  }
+  showPh();
   $("#phx").onclick = () => {
     S.ph = "";
     $("#ph").value = "";
+    showPh();
     upd();
   };
 

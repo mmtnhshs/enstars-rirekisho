@@ -1352,3 +1352,8 @@ textarea {
   word-break: keep-all;
   overflow-wrap: normal;
 }
+
+.phs {
+  font-size: 14px;
+  color: var(--mut);
+}
