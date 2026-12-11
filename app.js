@@ -1488,8 +1488,15 @@
     const stat = stA.length ? `<div class="s-stat${stA.length < 2 ? " one" : ""}">${stA.join("")}</div>` : "";
     /* 沿革 */
     const hist = [];
-    if (S.inst) hist.push({ d: S.inst, t: "あんさんぶるスターズ！ プロデューサーとして着任" });
-    if (S.hama) hist.push({ d: S.hama, t: "あんスタにハマる（沼に入学）" });
+    // 2020年2月まで（『あんスタ！』の時代）は夢ノ咲学院、2020年3月以降（『あんスタ!!』）はESビル
+    const old = (ym) => ym < "2020-03";
+    if (S.inst)
+      hist.push({
+        d: S.inst,
+        t: old(S.inst) ? "夢ノ咲学院に転校生として入学" : "ESビルにプロデューサーとして就職",
+      });
+    if (S.hama)
+      hist.push({ d: S.hama, t: old(S.hama) ? "あんスタにハマる（沼に入学）" : "あんスタにハマる（沼に就職）" });
     LIVES.filter((l) => S.lives.includes(l.id) && !S.offCats.includes(l.c)).forEach((l) =>
       hist.push({ d: l.d, c: l.c, t: l.t + " に参戦" }),
     );
