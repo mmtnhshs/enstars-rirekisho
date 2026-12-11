@@ -1508,15 +1508,38 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") $("#mdl").classList.remove("on");
   });
-  /* 画像をダウンロード（ファイル名は ES履歴書_年月日.png） */
-  $("#mdlb").onclick = () => {
+  /* 画像をダウンロード（ファイル名は ES履歴書_年月日.png）
+     Claudeのアーティファクトとして開いたときは、ページからの直接ダウンロードが使えないので downloads 機能を使う */
+  let dlns = null;
+  try {
+    if (window.claude && typeof window.claude.use === "function")
+      window.claude
+        .use("downloads")
+        .then((n) => (dlns = n))
+        .catch(() => {});
+  } catch (e) {}
+  $("#mdlb").onclick = async () => {
     if (!blob) {
       $("#mmsg").textContent = "画像を作っている途中です。少し待ってからもう一度押してください。";
       return;
     }
+    const d = new Date();
+    const name = `ES履歴書_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.png`;
+    if (dlns) {
+      try {
+        await dlns.save({ filename: name, data: blob });
+        $("#mmsg").textContent = "保存しました。";
+      } catch (e) {
+        $("#mmsg").textContent =
+          e && e.code === "declined"
+            ? "保存をやめました。"
+            : e && e.code === "rate_limited"
+              ? "少し待ってからもう一度押してください。"
+              : "この環境ではダウンロードできませんでした。画像を長押し（右クリック）して保存してください。";
+      }
+      return;
+    }
     try {
-      const d = new Date();
-      const name = `ES履歴書_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.png`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
