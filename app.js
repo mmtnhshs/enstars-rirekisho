@@ -1372,19 +1372,21 @@
         ? `<div class="s-ft">${B.map((x) => `<div><h4>${x.t}</h4>${x.body}</div>`).join("")}</div>`
         : B.map((x) => `<div class="s-ft s-one"><div><h4>${x.t}</h4>${x.body}</div></div>`).join("");
     const full = (t, body) => `<div class="s-ft s-one"><div><h4>${t}</h4>${body}</div></div>`;
-    const gal = (a, mark, sub) => {
+    /* サムネありを先に横へ並べ、その右にサムネなしの文字を並べる（多いと2〜3列に） */
+    const gal = (a, mark, sub, kind) => {
       const im = a.filter((s) => s.img),
         tx = a.filter((s) => !s.img);
-      return (
-        (im.length ? `<div class="s-mv">${im.map(plainTile).join("")}</div>` : "") +
-        (tx.length
-          ? `<div class="s-sg"${im.length ? ' style="margin-top:12px"' : ""}>${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
-          : "")
-      );
+      return `<div class="s-gal s-gal-${kind}">${
+        im.length ? `<div class="s-tiles">${im.map(plainTile).join("")}</div>` : ""
+      }${
+        tx.length
+          ? `<div class="s-txt${tx.length > 3 ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
+          : ""
+      }</div>`;
     };
-    const mv = S.mvs.length ? full("好きなMV", gal(S.mvs, "▶", 1)) : "";
-    const cos = S.cos.length ? full("好きな衣装", gal(S.cos, "・")) : "";
-    const card = S.card.length ? full("好きなカード", gal(S.card, "・")) : "";
+    const mv = S.mvs.length ? full("好きなMV", gal(S.mvs, "▶", 1, "mv")) : "";
+    const cos = S.cos.length ? full("好きな衣装", gal(S.cos, "・", 0, "cos")) : "";
+    const card = S.card.length ? full("好きなカード", gal(S.card, "・", 0, "card")) : "";
     const why = S.why.trim() ? full("志望の動機", `<div class="s-msg">${esc(S.why)}</div>`) : "";
     const msg = S.msg.trim() ? full("本人希望記入欄", `<div class="s-msg">${esc(S.msg)}</div>`) : "";
     const L = head + basic + stat + histT,

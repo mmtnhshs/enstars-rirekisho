@@ -1210,3 +1210,56 @@ textarea {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* 好きなMV・衣装・カード：サムネを横に並べ、その右に文字の一覧 */
+.s-gal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 22px;
+  margin-top: 4px;
+}
+.s-gal .s-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  max-width: 100%;
+}
+.s-gal .s-tiles > div {
+  flex: none;
+}
+.s-gal-mv .s-tiles > div {
+  width: 200px;
+}
+.s-gal-cos .s-tiles > div {
+  width: 126px;
+}
+.s-gal-cos .s-mt {
+  aspect-ratio: 3/4;
+}
+.s-gal-card .s-tiles > div {
+  width: 136px;
+}
+.s-gal-card .s-mt {
+  aspect-ratio: 4/5;
+}
+.s-gal .s-txt {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 20px;
+  line-height: 1.55;
+}
+.s-gal .s-txt.multi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  column-gap: 26px;
+}
+.s-gal .s-txt > div {
+  break-inside: avoid;
+}
+.s-gal .s-txt i {
+  font-style: normal;
+  color: #77718a;
+  font-size: 15px;
+  margin-left: 6px;
+}
