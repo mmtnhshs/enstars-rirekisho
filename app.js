@@ -1076,7 +1076,7 @@
               const on = S[key].some((x) => x.t === s.t);
               return (
                 hd +
-                `<div class="it"><div class="nm">${esc(s.t)}<small>${s.d ? esc(s.d) + "　" : ""}${esc(s.u)}</small></div><button class="btn sm${on ? "" : " pri"}" type="button" data-a="${esc(s.t)}" data-u="${esc(s.u)}">${on ? "選択中" : "選ぶ"}</button></div>`
+                `<div class="it"><div class="nm">${esc(s.t)}<small>${s.d ? esc(s.d) + "　" : ""}${esc(uDisp(s.u))}</small></div><button class="btn sm${on ? "" : " pri"}" type="button" data-a="${esc(s.t)}" data-u="${esc(s.u)}">${on ? "選択中" : "選ぶ"}</button></div>`
               );
             })
             .join("") +
@@ -1089,7 +1089,7 @@
       $(pick).innerHTML = S[key]
         .map(
           (s, i) =>
-            `<div class="pk"><div class="nm">${esc(s.t)}<small style="color:var(--mut)"> ${esc(s.u || "")}</small></div><button class="x" type="button" data-x="${i}" aria-label="削除">×</button>${o.img ? `<div class="shot">${s.img ? `<span class="th" style="background-image:url(${s.img})"></span>` : '<span class="th none">文字のみ</span>'}<label class="btn sm">スクショを貼る<input type="file" accept="image/*" data-f="${i}" hidden></label>${s.img ? `<button class="btn sm" type="button" data-fx="${i}">外す</button>` : ""}</div>` : ""}</div>`,
+            `<div class="pk"><div class="nm">${esc(s.t)}<small style="color:var(--mut)"> ${esc(uDisp(s.u))}</small></div><button class="x" type="button" data-x="${i}" aria-label="削除">×</button>${o.img ? `<div class="shot">${s.img ? `<span class="th" style="background-image:url(${s.img})"></span>` : '<span class="th none">文字のみ</span>'}<label class="btn sm">スクショを貼る<input type="file" accept="image/*" data-f="${i}" hidden></label>${s.img ? `<button class="btn sm" type="button" data-fx="${i}">外す</button>` : ""}</div>` : ""}</div>`,
         )
         .join("");
     };
@@ -1142,8 +1142,10 @@
       if (!t) return;
       if (S[key].some((x) => x.t === t)) return notice("同じ名前のものがもう追加されています。");
       if (S[key].length >= MAX) return notice(`追加できるのは${MAX}件までです。`);
-      S[key].push({ t, u: "" });
+      const u = o.cu ? $(o.cu).value.trim() : "";
+      S[key].push({ t, u });
       $(cn).value = "";
+      if (o.cu) $(o.cu).value = "";
       draw();
       drawP();
       upd();
@@ -1324,10 +1326,19 @@
   };
 
   /* ---- スクショのタイル ---- */
-  function plainTile(s, mark) {
+  function plainTile(s, mark, kind) {
     const c = colOf();
     const bg = s.img ? `background-image:url(${s.img})` : `background:linear-gradient(135deg,${c},${c}99)`;
-    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${mark ? `<span>${mark}</span>` : ""}<span>${esc(s.t)}</span></div></div>`;
+    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${mark ? `<span>${mark}</span>` : ""}<span>${capT(s.t, kind)}</span></div></div>`;
+  }
+  // 歌唱の表示：Adam・Eve の後ろの「（Eden）」は出さない（データ上は区分のために残す）
+  function uDisp(u) {
+    return String(u || "").replace(/^(Adam|Eve)（Eden）$/, "$1");
+  }
+  // カードは「［カード名］アイドル名」を2行に分けて、カード名の途中で折り返さないようにする
+  function capT(t, kind) {
+    const m = kind === "card" && /^(［[^］]*］)\s*(.+)$/.exec(t);
+    return m ? `<span class="nb">${esc(m[1])}</span><br>${esc(m[2])}` : esc(t);
   }
   /* ---- シート描画 ---- */
   const splitYM = (v) => {
@@ -1425,12 +1436,12 @@
     const onCats = CATS.filter((c) => !S.offCats.includes(c));
     const catLine = onCats
       .filter((c) => ls.cats[c].t)
-      .map((c) => `${c} ${ls.cats[c].a}/${ls.cats[c].t}`)
+      .map((c) => `<span class="nb">${esc(c)} ${ls.cats[c].a}/${ls.cats[c].t}</span>`)
       .join("　");
     const stA = [];
     if (showL)
       stA.push(
-        `<div class="s-st"><b>${ls.t ? ls.p : "—"}<small>${ls.t ? "%" : ""}</small></b><div><strong class="s-sth">ハマってからの参戦率${ls.t ? `<em class="s-ttl">${liveTitle(ls)}</em>` : ""}</strong>${ls.a}／${ls.t}公演${catLine ? "<br>" + esc(catLine) : ""}</div></div>`,
+        `<div class="s-st"><b>${ls.t ? ls.p : "—"}<small>${ls.t ? "%" : ""}</small></b><div><strong class="s-sth">ハマってからの参戦率${ls.t ? `<em class="s-ttl">${liveTitle(ls)}</em>` : ""}</strong>${ls.a}／${ls.t}公演${catLine ? "<br>" + catLine : ""}</div></div>`,
       );
     if (showT)
       stA.push(
@@ -1496,7 +1507,7 @@
       B.push(
         blk(
           "好きな曲",
-          `<div class="s-sg">${S.songs.map((s) => `<div>♪ ${esc(s.t)}${s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`,
+          `<div class="s-sg">${S.songs.map((s) => `<div>♪ ${esc(s.t)}${s.u ? `<i>${esc(uDisp(s.u))}</i>` : ""}</div>`).join("")}</div>`,
         ),
       );
     if (S.sts.length)
@@ -1513,10 +1524,10 @@
       const im = a.filter((s) => s.img),
         tx = a.filter((s) => !s.img);
       return `<div class="s-gal s-gal-${kind}${half ? " s-half" : ""}">${
-        im.length ? `<div class="s-tiles">${im.map((s) => plainTile(s, mark)).join("")}</div>` : ""
+        im.length ? `<div class="s-tiles">${im.map((s) => plainTile(s, mark, kind)).join("")}</div>` : ""
       }${
         tx.length
-          ? `<div class="s-txt${tx.length > 3 && !half ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
+          ? `<div class="s-txt${tx.length > 3 && !half ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(uDisp(s.u))}</i>` : ""}</div>`).join("")}</div>`
           : ""
       }</div>`;
     };
@@ -1781,6 +1792,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     list: "#slist",
     pick: "#spick",
     cn: "#scn",
+    cu: "#scu",
     ca: "#sca",
     units: [...UNITS, "全員曲", "その他・シャッフル"],
   });
@@ -1792,6 +1804,7 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
     list: "#mlist",
     pick: "#mpick",
     cn: "#mcn",
+    cu: "#mcu",
     ca: "#mca",
     img: 1,
     units: [...UNITS, "全員曲", "ソロ", "その他・シャッフル"],

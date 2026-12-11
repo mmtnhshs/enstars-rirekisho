@@ -1323,3 +1323,15 @@ textarea {
   font-size: 15px;
   margin-left: 6px;
 }
+
+/* 名前の途中で折り返さない部分（ユニット名・カード名・参戦率の内訳） */
+.sheet .nb,
+.s-sg i,
+.s-gal .s-txt i {
+  white-space: nowrap;
+}
+.s-mc .nb {
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
