@@ -1704,14 +1704,14 @@ Sweet&Cool|エス`;
 
 /* ユニットカラー（朱肉の色） */
 const UCOL = {
-  fine: ["#d89a64"],
+  fine: ["#dca574"],
   Trickstar: ["#ff8b0d"],
   流星隊: ["#24004D"],
   ALKALOID: ["#2bb7ca"],
   Eden: ["#5f5b5d"],
   Valkyrie: ["#8c2346"],
   "2wink": ["#ff3b9a", "#1aafff"],
-  "Crazy:B": ["#d6a800"],
+  "Crazy:B": ["#eab800"],
   UNDEAD: ["#64368f"],
   "Ra*bits": ["#68c0f4"],
   紅月: ["#962828"],
