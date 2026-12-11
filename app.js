@@ -1456,7 +1456,7 @@
     };
     const table = (title, rows, end) =>
       rows.length
-        ? `<div class="s-tb n3"><div class="s-th"><div>年</div><div>月</div><div>${title}</div></div>${rows.join("")}${end ? `<div class="s-tr"><div></div><div></div><div class="end">以上</div></div>` : ""}</div>`
+        ? `<div class="s-tb n3${end ? " s-hist" : ""}"><div class="s-th"><div>年</div><div>月</div><div>${title}</div></div>${rows.join("")}${end ? `<div class="s-tr s-end"><div></div><div></div><div class="end">以上</div></div>` : ""}</div>`
         : "";
     const histT = table(
       "経歴",
@@ -1508,26 +1508,47 @@
         : B.map((x) => `<div class="s-ft s-one"><div><h4>${x.t}</h4>${x.body}</div></div>`).join("");
     const full = (t, body) => `<div class="s-ft s-one"><div><h4>${t}</h4>${body}</div></div>`;
     /* サムネありを先に横へ並べ、その右にサムネなしの文字を並べる（多いと2〜3列に） */
-    const gal = (a, mark, sub, kind) => {
+    const gal = (a, mark, sub, kind, half) => {
       const im = a.filter((s) => s.img),
         tx = a.filter((s) => !s.img);
-      return `<div class="s-gal s-gal-${kind}">${
+      return `<div class="s-gal s-gal-${kind}${half ? " s-half" : ""}">${
         im.length ? `<div class="s-tiles">${im.map(plainTile).join("")}</div>` : ""
       }${
         tx.length
-          ? `<div class="s-txt${tx.length > 3 ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
+          ? `<div class="s-txt${tx.length > 3 && !half ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
           : ""
       }</div>`;
     };
-    const mv = S.mvs.length ? full("好きなMV", gal(S.mvs, "▶", 1, "mv")) : "";
-    const cos = S.cos.length ? full("好きな衣装", gal(S.cos, "・", 0, "cos")) : "";
-    const card = S.card.length ? full("好きなカード", gal(S.card, "・", 0, "card")) : "";
+    /* 点数が少なく半分の幅に収まる MV・衣装・カードは、続くもの同士を2つずつ横に並べる */
+    const TILE_W = { mv: 200, cos: 126, card: 136 };
+    const HALF_W = 441; // 半分の枠の中の幅（縦長 1080px のとき。横長の右列でもほぼ同じ）
+    const fitsHalf = (a, kind) => {
+      const im = a.filter((s) => s.img).length,
+        tx = a.length - im;
+      const tw = im ? im * TILE_W[kind] + (im - 1) * 12 : 0;
+      if (tx > 4) return false;
+      return tx ? (im ? tw + 22 + 200 : 0) <= HALF_W : tw <= HALF_W;
+    };
+    const GS = [
+      ["好きなMV", S.mvs, "▶", 1, "mv"],
+      ["好きな衣装", S.cos, "・", 0, "cos"],
+      ["好きなカード", S.card, "・", 0, "card"],
+    ].filter((g) => g[1].length);
+    let gals = "";
+    for (let i = 0; i < GS.length; i++) {
+      const g = GS[i],
+        n = GS[i + 1];
+      if (n && fitsHalf(g[1], g[4]) && fitsHalf(n[1], n[4])) {
+        gals += `<div class="s-ft">${[g, n].map((x) => `<div><h4>${x[0]}</h4>${gal(x[1], x[2], x[3], x[4], 1)}</div>`).join("")}</div>`;
+        i++;
+      } else gals += full(g[0], gal(g[1], g[2], g[3], g[4]));
+    }
     const why = S.why.trim() ? full("志望の動機", `<div class="s-msg">${esc(S.why)}</div>`) : "";
     const msg = S.msg.trim() ? full("本人希望記入欄", `<div class="s-msg">${esc(S.msg)}</div>`) : "";
     const L = head + basic + stat + histT,
-      Rt = licT + pairs + mv + cos + card + why + msg;
+      Rt = licT + pairs + gals + why + msg;
     sheetHTML.hasR = !!Rt && !!(basic + stat + histT);
-    const rest = basic + stat + histT + licT + pairs + mv + cos + card + why + msg;
+    const rest = basic + stat + histT + licT + pairs + gals + why + msg;
     if (yoko)
       return `<div class="s-top"><div class="s-tt">ES履歴書</div><div class="s-dt">${TODAY}</div></div>
 <div class="s-cols"><div class="s-col">${L}</div><div class="s-col">${Rt}</div></div>
@@ -1555,12 +1576,49 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
       }
       sh.classList.toggle("yoko", y);
       sh.innerHTML = y ? sheetHTML(true) : t;
+      if (y) balance(sh);
       lastY = y;
       const pl = $("#pvl");
       if (pl) pl.textContent = `プレビュー（${y ? "横長" : "縦長"}・画像は横2160px）`;
     }
     fit();
     save();
+  }
+  /* 横長：左列の経歴が長くて右列が短いときは、経歴の後ろの行を右列の先頭の「経歴（つづき）」へ送って高さをそろえる */
+  function balance(sh) {
+    const cols = sh.querySelectorAll(".s-col");
+    const tb = sh.querySelector(".s-col .s-hist");
+    if (cols.length !== 2 || !tb || !cols[1].children.length) return;
+    const [cl, cr] = cols;
+    const gap = () => Math.abs(cl.offsetHeight - cr.offsetHeight);
+    let cont = null;
+    const end = tb.querySelector(".s-end");
+    for (;;) {
+      if (cl.offsetHeight <= cr.offsetHeight) break;
+      const rows = tb.querySelectorAll(".s-tr:not(.s-end)");
+      if (rows.length <= 3) break; // 左に最低3行は残す
+      const before = gap(),
+        row = rows[rows.length - 1],
+        fresh = !cont;
+      if (fresh) {
+        cont = document.createElement("div");
+        cont.className = "s-tb n3 s-hist2";
+        cont.innerHTML = '<div class="s-th"><div>年</div><div>月</div><div>経歴（つづき）</div></div>';
+        cr.insertBefore(cont, cr.firstChild);
+        if (end) cont.appendChild(end);
+      }
+      cont.insertBefore(row, cont.children[1]);
+      if (gap() >= before) {
+        // そろわなくなったら1行戻して終わり
+        tb.appendChild(row);
+        if (fresh) {
+          if (end) tb.appendChild(end);
+          cont.remove();
+          cont = null;
+        }
+        break;
+      }
+    }
   }
   const pvs = $("#pvs");
   {
@@ -1585,7 +1643,12 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
   }
   const ro = new ResizeObserver(fit);
   ro.observe(pvs);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  if (document.fonts && document.fonts.ready)
+    document.fonts.ready.then(() => {
+      // 文字の幅が変わると経歴の送り方も変わるので組み直す
+      lastH = "";
+      upd();
+    });
 
   /* ---- 画像化 ---- */
   let blob = null;
