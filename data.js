@@ -1699,7 +1699,8 @@ Poison Ribbon|ユメ
 プレナイトチェック|ライカ
 Paints|ライカ
 BOUKEN BLUE|エス
-アメジストドリーム|ユメ`;
+アメジストドリーム|ユメ
+Sweet&Cool|エス`;
 
 /* ユニットカラー（朱肉の色） */
 const UCOL = {
