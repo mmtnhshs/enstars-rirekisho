@@ -16,6 +16,7 @@ rows.json は Notion のデータベースの行の配列（Notion のプロパ�
   - Notion にあって data.js にない行は追加する
   - 既存の行は、MV・曲は「歌唱」と「区分」、衣装は「キャラ」（「ほか」で省略されていないとき）だけ更新する
   - data.js にあって Notion にない行は消さずに、報告だけする
+  - 曲は、ソロ曲（歌唱がアイドル1人）を data.js に入れない（Notion の曲DBにはあってよい。報告の skipped に出す）
 最後に結果を JSON で標準出力に出す。
 """
 import argparse
@@ -70,7 +71,7 @@ def main():
     for old, new in {"笑主": "エス", "冬芽": "ユメ", "神無": "カンナ", "萊香": "ライカ"}.items():
         key_of.setdefault(old, new)
 
-    report = {"kind": a.kind, "added": [], "updated": [], "only_in_data": [], "warnings": []}
+    report = {"kind": a.kind, "added": [], "updated": [], "only_in_data": [], "warnings": [], "skipped": []}
     title_key = "衣装名" if a.kind == "cos" else "曲名"
     seen = []
     for r in rows:
@@ -170,6 +171,10 @@ def main():
                 continue
             singer = clean(r.get("歌唱"))
             cat = norm_cat(r.get("区分"))
+            # 履歴書メーカーの「好きな曲」はソロ曲を含めない
+            if not is_mv and (cat == "ソロ" or auto_mv(singer) == "ソロ"):
+                report["skipped"].append(f"{t}（{singer}）：ソロ曲なので曲の一覧には入れません")
+                continue
             if t not in cur:
                 if not singer:
                     report["warnings"].append(f"「{t}」は歌唱が空なので追加していません")
