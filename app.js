@@ -438,24 +438,187 @@
     drawSw();
     upd();
   };
+  /* ---- 画像のトリミング（ドラッグで移動、2本指ピンチ・ホイール・スライダーで拡大） ---- */
+  const CROP = (() => {
+    const m = $("#crp"),
+      fr = $("#crpf"),
+      im = $("#crpi"),
+      zr = $("#crpz");
+    const ZMAX = 5;
+    let st = null;
+    const pts = new Map();
+    let pinch = null;
+    const fit = () => {
+      const r = fr.getBoundingClientRect();
+      return { FW: r.width, FH: r.height };
+    };
+    const base = () => Math.max(st.FW / st.w, st.FH / st.h);
+    // 縮小は写真全体が枠に収まるところまで（余白は白）
+    const zmin = () => Math.min(1, Math.min(st.FW / st.w, st.FH / st.h) / base());
+    // はみ出す向きは枠を埋めるように、収まる向きは枠の中だけで動かせる
+    const lim = (v, room) => Math.min(Math.max(0, room), Math.max(Math.min(0, room), v));
+    const clamp = () => {
+      const s = base() * st.z;
+      st.x = lim(st.x, st.FW - st.w * s);
+      st.y = lim(st.y, st.FH - st.h * s);
+    };
+    const paint = () => {
+      clamp();
+      im.style.transform = `translate(${st.x}px,${st.y}px) scale(${base() * st.z})`;
+      zr.min = String(zmin());
+      zr.value = String(st.z);
+    };
+    // 枠内の点 (px,py) を中心に倍率を z にする
+    const zoomAt = (z, px, py) => {
+      z = Math.min(ZMAX, Math.max(zmin(), z));
+      const s0 = base() * st.z,
+        s1 = base() * z;
+      st.x = px - ((px - st.x) / s0) * s1;
+      st.y = py - ((py - st.y) / s0) * s1;
+      st.z = z;
+      paint();
+    };
+    const local = (e) => {
+      const r = fr.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    const pinchInfo = () => {
+      const [a, b] = [...pts.values()];
+      return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
+    fr.addEventListener("pointerdown", (e) => {
+      if (!st) return;
+      e.preventDefault();
+      try {
+        fr.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      pts.set(e.pointerId, local(e));
+      pinch = pts.size === 2 ? pinchInfo() : null;
+    });
+    fr.addEventListener("pointermove", (e) => {
+      if (!st || !pts.has(e.pointerId)) return;
+      const prev = pts.get(e.pointerId),
+        cur = local(e);
+      pts.set(e.pointerId, cur);
+      if (pts.size >= 2 && pinch) {
+        const p = pinchInfo();
+        zoomAt(st.z * (p.d / pinch.d), pinch.x, pinch.y);
+        st.x += p.x - pinch.x;
+        st.y += p.y - pinch.y;
+        paint();
+        pinch = p;
+      } else if (pts.size === 1) {
+        st.x += cur.x - prev.x;
+        st.y += cur.y - prev.y;
+        paint();
+      }
+    });
+    const up = (e) => {
+      pts.delete(e.pointerId);
+      pinch = pts.size === 2 ? pinchInfo() : null;
+    };
+    fr.addEventListener("pointerup", up);
+    fr.addEventListener("pointercancel", up);
+    fr.addEventListener(
+      "wheel",
+      (e) => {
+        if (!st) return;
+        e.preventDefault();
+        const p = local(e);
+        zoomAt(st.z * Math.exp(-e.deltaY / 400), p.x, p.y);
+      },
+      { passive: false },
+    );
+    // iOS Safari のページ拡大を止める
+    fr.addEventListener("gesturestart", (e) => e.preventDefault());
+    zr.oninput = () => st && zoomAt(+zr.value, st.FW / 2, st.FH / 2);
+    const close = (url) => {
+      m.classList.remove("on");
+      im.removeAttribute("src");
+      pts.clear();
+      pinch = null;
+      const cb = st && st.cb;
+      st = null;
+      if (cb) cb(url);
+    };
+    $("#crpok").onclick = () => {
+      if (!st) return;
+      const c = document.createElement("canvas");
+      c.width = st.OW;
+      c.height = st.OH;
+      const g = c.getContext("2d"),
+        k = st.OW / st.FW,
+        s = base() * st.z;
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingQuality = "high";
+      g.drawImage(im, st.x * k, st.y * k, st.w * s * k, st.h * s * k);
+      close(c.toDataURL("image/jpeg", st.q));
+    };
+    $("#crpno").onclick = () => close(null);
+    $("#crprs").onclick = () => {
+      if (!st) return;
+      st.z = 1;
+      const s = base();
+      st.x = (st.FW - st.w * s) / 2;
+      st.y = (st.FH - st.h * s) / 2;
+      paint();
+    };
+    m.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close(null);
+    });
+    window.addEventListener("resize", () => {
+      if (!st) return;
+      const { FW, FH } = fit(),
+        k = FW / st.FW;
+      st.x *= k;
+      st.y *= k;
+      st.FW = FW;
+      st.FH = FH;
+      paint();
+    });
+    // file を aw:ah の比率で切り抜き、幅 OW の JPEG にして cb(dataURL) を呼ぶ。キャンセル時は cb(null)
+    return (file, aw, ah, OW, q, cb) => {
+      const rd = new FileReader();
+      rd.onload = () => {
+        im.onload = () => {
+          im.onload = null;
+          fr.style.aspectRatio = `${aw}/${ah}`;
+          $("#crpr").textContent = `縦横比 ${aw}：${ah}`;
+          m.classList.add("on");
+          const { FW, FH } = fit();
+          st = {
+            w: im.naturalWidth,
+            h: im.naturalHeight,
+            FW,
+            FH,
+            z: 1,
+            x: 0,
+            y: 0,
+            OW,
+            OH: Math.round((OW * ah) / aw),
+            q,
+            cb,
+          };
+          im.style.width = st.w + "px";
+          im.style.height = st.h + "px";
+          $("#crprs").onclick();
+          $("#crpok").focus();
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    };
+  })();
   $("#ph").onchange = (e) => {
     const f = e.target.files[0];
+    e.target.value = "";
     if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const c = document.createElement("canvas");
-        const sc = Math.min(1, 600 / Math.max(im.width, im.height));
-        c.width = im.width * sc;
-        c.height = im.height * sc;
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        S.ph = c.toDataURL("image/jpeg", 0.88);
-        upd();
-      };
-      im.src = r.result;
-    };
-    r.readAsDataURL(f);
+    CROP(f, 3, 4, 600, 0.88, (u) => {
+      if (!u) return;
+      S.ph = u;
+      upd();
+    });
   };
   $("#phx").onclick = () => {
     S.ph = "";
@@ -933,27 +1096,16 @@
       $(pick).addEventListener("change", (e) => {
         const f = e.target.closest("[data-f]");
         if (!f || !f.files[0]) return;
-        const it = S[key][+f.dataset.f];
-        const r = new FileReader();
-        r.onload = () => {
-          const im = new Image();
-          im.onload = () => {
-            const W = 480,
-              H = 270,
-              c = document.createElement("canvas");
-            c.width = W;
-            c.height = H;
-            const k = Math.max(W / im.width, H / im.height),
-              w = im.width * k,
-              hh = im.height * k;
-            c.getContext("2d").drawImage(im, (W - w) / 2, (H - hh) / 2, w, hh);
-            it.img = c.toDataURL("image/jpeg", 0.8);
-            drawP();
-            upd();
-          };
-          im.src = r.result;
-        };
-        r.readAsDataURL(f.files[0]);
+        const it = S[key][+f.dataset.f],
+          file = f.files[0];
+        f.value = "";
+        const [aw, ah, ow] = key === "cos" ? [3, 4, 360] : key === "card" ? [4, 5, 384] : [16, 9, 480];
+        CROP(file, aw, ah, ow, 0.8, (u) => {
+          if (!u) return;
+          it.img = u;
+          drawP();
+          upd();
+        });
       });
       $(pick).addEventListener("click", (e) => {
         const b = e.target.closest("[data-fx]");
@@ -1104,24 +1256,7 @@
   drawLic();
   /* 衣装・カード（自由入力＋スクショ） */
   function shrink(file, cb) {
-    const r = new FileReader();
-    r.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const W = 480,
-          H = 270,
-          c = document.createElement("canvas");
-        c.width = W;
-        c.height = H;
-        const k = Math.max(W / im.width, H / im.height),
-          w = im.width * k,
-          hh = im.height * k;
-        c.getContext("2d").drawImage(im, (W - w) / 2, (H - hh) / 2, w, hh);
-        cb(c.toDataURL("image/jpeg", 0.8));
-      };
-      im.src = r.result;
-    };
-    r.readAsDataURL(file);
+    CROP(file, 16, 9, 480, 0.8, (u) => u && cb(u));
   }
   function freeList(key, cn, ca, pick) {
     const draw = () => {

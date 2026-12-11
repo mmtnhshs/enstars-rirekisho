@@ -1104,6 +1104,55 @@ textarea {
   display: inline-flex;
   align-items: center;
 }
+.crp {
+  z-index: 30;
+}
+.crp .in {
+  max-width: 480px;
+}
+.crp h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.crp p span {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.crpf {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 360px, calc((100vh - 290px) * 0.75));
+  margin: 0 auto;
+  background: #fff;
+  outline: 2px solid var(--line);
+  border-radius: 6px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.crpf:active {
+  cursor: grabbing;
+}
+.crpf img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.crpz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--mut);
+}
+.crpz input {
+  flex: 1;
+}
 #shot {
   position: fixed;
   left: 0;

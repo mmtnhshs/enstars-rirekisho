@@ -370,6 +370,28 @@
         <p id="mmsg" aria-live="polite"></p>
       </div>
     </div>
+    <div class="mdl crp" id="crp" role="dialog" aria-modal="true" aria-label="写真のトリミング">
+      <div class="in">
+        <h3>使う範囲を決める</h3>
+        <p>
+          ドラッグで動かし、2本指で広げる・つまむ（パソコンはホイール）か下のつまみで拡大・縮小できます。写真全体が入るまで縮小でき、余白は白になります。<span
+            id="crpr"
+          ></span>
+        </p>
+        <div class="crpf" id="crpf"><img id="crpi" alt="" draggable="false" /></div>
+        <label class="crpz"
+          ><span>縮小</span
+          ><input type="range" id="crpz" min="0.2" max="5" step="0.01" value="1" aria-label="拡大率" /><span
+            >拡大</span
+          ></label
+        >
+        <div class="acts">
+          <button class="btn pri" id="crpok" type="button">この範囲で決定</button
+          ><button class="btn" id="crprs" type="button">元に戻す</button
+          ><button class="btn" id="crpno" type="button">やめる</button>
+        </div>
+      </div>
+    </div>
     <div id="shot"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
