@@ -421,6 +421,7 @@
     upd();
   };
   if (S.col === "#ffd7a0" || S.col === "#f0b05a") S.col = UCOL.fine[0]; // 以前のfineの色を選んでいた人は新しい色へ
+  if (S.col === "#a3ea34") S.col = UCOL.Switch[0]; // 以前のSwitchの色も同じく
   if (S.col && !Object.values(UCOL).some((c) => c[0] === S.col)) S.col = "";
   const drawSw = () => {
     const cur = colOf();
