@@ -1357,3 +1357,25 @@ textarea {
   font-size: 14px;
   color: var(--mut);
 }
+
+/* トリミング：バーの両端の－＋ボタンと、ラベル・角度 */
+.crpz {
+  margin: 10px 0;
+}
+.crpz .crpl {
+  flex: none;
+  width: 2.6em;
+}
+.crpz .crpb {
+  flex: none;
+  min-width: 36px;
+  padding-left: 0;
+  padding-right: 0;
+  justify-content: center;
+}
+.crpz .crpv {
+  flex: none;
+  width: 3.2em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
