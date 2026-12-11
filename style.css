@@ -1023,6 +1023,14 @@ textarea {
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
+/* マーク（▶・・）は1行目の頭に置き、折り返した2行目以降は名前の頭にそろえる */
+.s-mc {
+  display: flex;
+  gap: 4px;
+}
+.s-mc > span:first-child:not(:last-child) {
+  flex: none;
+}
 .s-ft > div {
   padding: 14px 18px;
   min-height: 0;

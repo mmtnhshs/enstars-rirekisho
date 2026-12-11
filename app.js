@@ -1323,10 +1323,10 @@
   };
 
   /* ---- スクショのタイル ---- */
-  function plainTile(s) {
+  function plainTile(s, mark) {
     const c = colOf();
     const bg = s.img ? `background-image:url(${s.img})` : `background:linear-gradient(135deg,${c},${c}99)`;
-    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${esc(s.t)}</div></div>`;
+    return `<div><div class="s-mt${s.img ? "" : " g"}" style="${bg}">${s.img ? "" : "<b>✦</b>"}</div><div class="s-mc">${mark ? `<span>${mark}</span>` : ""}<span>${esc(s.t)}</span></div></div>`;
   }
   /* ---- シート描画 ---- */
   const splitYM = (v) => {
@@ -1512,7 +1512,7 @@
       const im = a.filter((s) => s.img),
         tx = a.filter((s) => !s.img);
       return `<div class="s-gal s-gal-${kind}${half ? " s-half" : ""}">${
-        im.length ? `<div class="s-tiles">${im.map(plainTile).join("")}</div>` : ""
+        im.length ? `<div class="s-tiles">${im.map((s) => plainTile(s, mark)).join("")}</div>` : ""
       }${
         tx.length
           ? `<div class="s-txt${tx.length > 3 && !half ? " multi" : ""}">${tx.map((s) => `<div>${mark} ${esc(s.t)}${sub && s.u ? `<i>${esc(s.u)}</i>` : ""}</div>`).join("")}</div>`
