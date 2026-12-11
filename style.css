@@ -619,9 +619,26 @@ textarea {
 .credit {
   max-width: 1400px;
   margin: -80px auto 0;
-  padding: 0 max(4vw, 16px) 120px;
+  padding: 0 max(4vw, 16px) 0;
   font-size: 14px;
   color: var(--mut);
+}
+.terms {
+  max-width: 1400px;
+  margin: 12px auto 0;
+  padding: 0 max(4vw, 16px) 120px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--mut);
+}
+.terms h2 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.terms ul {
+  margin: 0;
+  padding-left: 1.2em;
+  max-width: 760px;
 }
 .credit a {
   color: var(--acc);
