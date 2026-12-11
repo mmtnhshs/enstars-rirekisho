@@ -446,8 +446,10 @@
     const m = $("#crp"),
       fr = $("#crpf"),
       im = $("#crpi"),
-      zr = $("#crpz");
+      zr = $("#crpz"),
+      rr = $("#crpa");
     const ZMAX = 5;
+    // st.cx, st.cy：写真の中心（枠の左上からの位置）、st.z：倍率、st.a：回転（度）
     let st = null;
     const pts = new Map();
     let pinch = null;
@@ -458,26 +460,35 @@
     const base = () => Math.max(st.FW / st.w, st.FH / st.h);
     // 縮小は写真全体が枠に収まるところまで（余白は白）
     const zmin = () => Math.min(1, Math.min(st.FW / st.w, st.FH / st.h) / base());
+    // 回転した写真を囲む長方形の幅・高さ
+    const box = () => {
+      const s = base() * st.z,
+        t = (st.a * Math.PI) / 180,
+        c = Math.abs(Math.cos(t)),
+        n = Math.abs(Math.sin(t));
+      return { bw: st.w * s * c + st.h * s * n, bh: st.w * s * n + st.h * s * c };
+    };
     // はみ出す向きは枠を埋めるように、収まる向きは枠の中だけで動かせる
     const lim = (v, room) => Math.min(Math.max(0, room), Math.max(Math.min(0, room), v));
     const clamp = () => {
-      const s = base() * st.z;
-      st.x = lim(st.x, st.FW - st.w * s);
-      st.y = lim(st.y, st.FH - st.h * s);
+      const { bw, bh } = box();
+      st.cx = lim(st.cx - bw / 2, st.FW - bw) + bw / 2;
+      st.cy = lim(st.cy - bh / 2, st.FH - bh) + bh / 2;
     };
     const paint = () => {
       clamp();
-      im.style.transform = `translate(${st.x}px,${st.y}px) scale(${base() * st.z})`;
+      im.style.transform = `translate(${st.cx}px,${st.cy}px) rotate(${st.a}deg) scale(${base() * st.z}) translate(${-st.w / 2}px,${-st.h / 2}px)`;
       zr.min = String(zmin());
       zr.value = String(st.z);
+      rr.value = String(st.a);
+      $("#crpav").textContent = `${st.a}°`;
     };
     // 枠内の点 (px,py) を中心に倍率を z にする
     const zoomAt = (z, px, py) => {
       z = Math.min(ZMAX, Math.max(zmin(), z));
-      const s0 = base() * st.z,
-        s1 = base() * z;
-      st.x = px - ((px - st.x) / s0) * s1;
-      st.y = py - ((py - st.y) / s0) * s1;
+      const k = z / st.z;
+      st.cx = px + (st.cx - px) * k;
+      st.cy = py + (st.cy - py) * k;
       st.z = z;
       paint();
     };
@@ -504,15 +515,16 @@
         cur = local(e);
       pts.set(e.pointerId, cur);
       if (pts.size >= 2 && pinch) {
+        // 2本指は拡大・縮小と移動だけ（回転はしない）
         const p = pinchInfo();
         zoomAt(st.z * (p.d / pinch.d), pinch.x, pinch.y);
-        st.x += p.x - pinch.x;
-        st.y += p.y - pinch.y;
+        st.cx += p.x - pinch.x;
+        st.cy += p.y - pinch.y;
         paint();
         pinch = p;
       } else if (pts.size === 1) {
-        st.x += cur.x - prev.x;
-        st.y += cur.y - prev.y;
+        st.cx += cur.x - prev.x;
+        st.cy += cur.y - prev.y;
         paint();
       }
     });
@@ -532,9 +544,19 @@
       },
       { passive: false },
     );
-    // iOS Safari のページ拡大を止める
+    // iOS Safari のページ拡大・回転を止める
     fr.addEventListener("gesturestart", (e) => e.preventDefault());
     zr.oninput = () => st && zoomAt(+zr.value, st.FW / 2, st.FH / 2);
+    $("#crpzm").onclick = () => st && zoomAt(st.z / 1.15, st.FW / 2, st.FH / 2);
+    $("#crpzp").onclick = () => st && zoomAt(st.z * 1.15, st.FW / 2, st.FH / 2);
+    const rotTo = (a) => {
+      if (!st) return;
+      st.a = Math.max(-180, Math.min(180, Math.round(a)));
+      paint();
+    };
+    rr.oninput = () => rotTo(+rr.value);
+    $("#crpam").onclick = () => st && rotTo(st.a - 1);
+    $("#crpap").onclick = () => st && rotTo(st.a + 1);
     const close = (url) => {
       m.classList.remove("on");
       im.removeAttribute("src");
@@ -555,16 +577,19 @@
       g.fillStyle = "#fff";
       g.fillRect(0, 0, c.width, c.height);
       g.imageSmoothingQuality = "high";
-      g.drawImage(im, st.x * k, st.y * k, st.w * s * k, st.h * s * k);
+      g.translate(st.cx * k, st.cy * k);
+      g.rotate((st.a * Math.PI) / 180);
+      g.scale(s * k, s * k);
+      g.drawImage(im, -st.w / 2, -st.h / 2, st.w, st.h);
       close(c.toDataURL("image/jpeg", st.q));
     };
     $("#crpno").onclick = () => close(null);
     $("#crprs").onclick = () => {
       if (!st) return;
       st.z = 1;
-      const s = base();
-      st.x = (st.FW - st.w * s) / 2;
-      st.y = (st.FH - st.h * s) / 2;
+      st.a = 0;
+      st.cx = st.FW / 2;
+      st.cy = st.FH / 2;
       paint();
     };
     m.addEventListener("keydown", (e) => {
@@ -574,8 +599,8 @@
       if (!st) return;
       const { FW, FH } = fit(),
         k = FW / st.FW;
-      st.x *= k;
-      st.y *= k;
+      st.cx *= k;
+      st.cy *= k;
       st.FW = FW;
       st.FH = FH;
       paint();
@@ -596,8 +621,9 @@
             FW,
             FH,
             z: 1,
-            x: 0,
-            y: 0,
+            a: 0,
+            cx: 0,
+            cy: 0,
             OW,
             OH: Math.round((OW * ah) / aw),
             q,

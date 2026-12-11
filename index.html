@@ -393,17 +393,35 @@
       <div class="in">
         <h3>使う範囲を決める</h3>
         <p>
-          ドラッグで動かし、2本指で広げる・つまむ（パソコンはホイール）か下のつまみで拡大・縮小できます。写真全体が入るまで縮小でき、余白は白になります。<span
+          ドラッグで動かし、2本指で広げる・つまむ（パソコンはホイール）か下のバーで拡大・縮小できます。回転は下のバーで調整できます。写真全体が入るまで縮小でき、余白は白になります。<span
             id="crpr"
           ></span>
         </p>
         <div class="crpf" id="crpf"><img id="crpi" alt="" draggable="false" /></div>
-        <label class="crpz"
-          ><span>縮小</span
-          ><input type="range" id="crpz" min="0.2" max="5" step="0.01" value="1" aria-label="拡大率" /><span
-            >拡大</span
-          ></label
-        >
+        <div class="crpz">
+          <span class="crpl">拡大</span
+          ><button class="btn sm crpb" id="crpzm" type="button" aria-label="縮小">－</button
+          ><input type="range" id="crpz" min="0.2" max="5" step="0.01" value="1" aria-label="拡大率" /><button
+            class="btn sm crpb"
+            id="crpzp"
+            type="button"
+            aria-label="拡大"
+          >
+            ＋
+          </button>
+        </div>
+        <div class="crpz">
+          <span class="crpl">回転</span
+          ><button class="btn sm crpb" id="crpam" type="button" aria-label="左に1度回す">－</button
+          ><input type="range" id="crpa" min="-180" max="180" step="1" value="0" aria-label="回転の角度" /><button
+            class="btn sm crpb"
+            id="crpap"
+            type="button"
+            aria-label="右に1度回す"
+          >
+            ＋</button
+          ><span class="crpv" id="crpav">0°</span>
+        </div>
         <div class="acts">
           <button class="btn pri" id="crpok" type="button">この範囲で決定</button
           ><button class="btn" id="crprs" type="button">元に戻す</button
