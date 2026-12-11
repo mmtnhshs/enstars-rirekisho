@@ -420,9 +420,9 @@
     S.msg = e.target.value;
     upd();
   };
-  if (["#ffd7a0", "#f0b05a", "#e4ae66"].includes(S.col)) S.col = UCOL.fine[0]; // 以前のfineの色を選んでいた人は新しい色へ
+  if (["#ffd7a0", "#f0b05a", "#e4ae66", "#d89a64"].includes(S.col)) S.col = UCOL.fine[0]; // 以前のfineの色を選んでいた人は新しい色へ
   if (S.col === "#a3ea34") S.col = UCOL.Switch[0]; // 以前のSwitchの色も同じく
-  if (S.col === "#ffd400") S.col = UCOL["Crazy:B"][0];
+  if (["#ffd400", "#d6a800"].includes(S.col)) S.col = UCOL["Crazy:B"][0];
   if (S.col && !Object.values(UCOL).some((c) => c[0] === S.col)) S.col = "";
   const drawSw = () => {
     const cur = colOf();
