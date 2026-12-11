@@ -1582,13 +1582,17 @@
       ["好きな衣装", S.cos, "・", 0, "cos"],
       ["好きなカード", S.card, "・", 0, "card"],
     ].filter((g) => g[1].length);
+    // 半分の幅に収まるもの同士を、離れていても順に2つずつ組む（組んだ枠は先のほうの位置に置く）
+    const half = GS.map((g) => fitsHalf(g[1], g[4]));
+    const used = [];
     let gals = "";
     for (let i = 0; i < GS.length; i++) {
-      const g = GS[i],
-        n = GS[i + 1];
-      if (n && fitsHalf(g[1], g[4]) && fitsHalf(n[1], n[4])) {
-        gals += `<div class="s-ft">${[g, n].map((x) => `<div><h4>${x[0]}</h4>${gal(x[1], x[2], x[3], x[4], 1)}</div>`).join("")}</div>`;
-        i++;
+      if (used[i]) continue;
+      const g = GS[i];
+      const j = half[i] ? GS.findIndex((_, k) => k > i && !used[k] && half[k]) : -1;
+      if (j > 0) {
+        used[j] = 1;
+        gals += `<div class="s-ft">${[g, GS[j]].map((x) => `<div><h4>${x[0]}</h4>${gal(x[1], x[2], x[3], x[4], 1)}</div>`).join("")}</div>`;
       } else gals += full(g[0], gal(g[1], g[2], g[3], g[4]));
     }
     const why = S.why.trim() ? full("志望の動機", `<div class="s-msg">${esc(S.why)}</div>`) : "";
