@@ -1724,5 +1724,5 @@ const UCOL = {
 /* 区分の手動指定（歌唱に with などが付いていても、このユニットとして並べる。"シャッフル" はシャッフル・コラボ・その他へ） */
 const CATFIX = {
   mv: { 天翔KAGETSU: "紅月", 辻風に吹かれて: "MaM" },
-  song: { 辻風に吹かれて: "MaM", 天翔KAGETSU: "紅月", 'We\'ll be "Knights"': "シャッフル" },
+  song: { 辻風に吹かれて: "MaM", 天翔KAGETSU: "紅月" },
 };
