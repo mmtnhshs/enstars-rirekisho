@@ -1701,7 +1701,8 @@ Poison Ribbon|ユメ
 Paints|ライカ
 BOUKEN BLUE|エス
 アメジストドリーム|ユメ
-Sweet&Cool|エス`;
+Sweet&Cool|エス
+カウントダウン衣装|チトセ`;
 
 /* ユニットカラー（朱肉の色） */
 const UCOL = {
