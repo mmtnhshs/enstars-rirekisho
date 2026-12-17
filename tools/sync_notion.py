@@ -15,6 +15,8 @@ rows.json は Notion のデータベースの行の配列（Notion のプロパ�
 方針:
   - Notion にあって data.js にない行は追加する
   - 既存の行は、MV・曲は「歌唱」と「区分」、衣装は「キャラ」（「ほか」で省略されていないとき）だけ更新する
+  - 同じ曲が曲とMVの両方にあって、歌唱が「ユニット名」と「ユニット名（…）」「ユニット名 with …」で違うときは、
+    長い方の表記に合わせて、区分はユニット名にする（Notion と違う値にしたものは報告の adjusted に出す）
   - data.js にあって Notion にない行は消さずに、報告だけする
   - 曲は、ソロ曲（歌唱がアイドル1人）を data.js に入れない（Notion の曲DBにはあってよい。報告の skipped に出す）
 最後に結果を JSON で標準出力に出す。
@@ -71,7 +73,7 @@ def main():
     for old, new in {"笑主": "エス", "冬芽": "ユメ", "神無": "カンナ", "萊香": "ライカ"}.items():
         key_of.setdefault(old, new)
 
-    report = {"kind": a.kind, "added": [], "updated": [], "only_in_data": [], "warnings": [], "skipped": []}
+    report = {"kind": a.kind, "added": [], "updated": [], "only_in_data": [], "warnings": [], "skipped": [], "adjusted": []}
     title_key = "衣装名" if a.kind == "cos" else "曲名"
     seen = []
     for r in rows:
@@ -145,14 +147,12 @@ def main():
                 return "ソロ"
             return "シャッフル"
 
-        if is_mv:
-            ent = [l.split(">", 1) for l in V["MVRAW"].split("\n")]
-        else:
-            sg = [l.split(">", 1) for l in V["SGRAW"].split("\n")]
-            sgx = [p.split(">", 1) for p in V["SGX"].split("|")]
+        ent = [l.split(">", 1) for l in V["MVRAW"].split("\n")]
+        sg = [l.split(">", 1) for l in V["SGRAW"].split("\n")]
+        sgx = [p.split(">", 1) for p in V["SGX"].split("|")]
 
-        def current():
-            if is_mv:
+        def current(mv):
+            if mv:
                 return {t: (u, auto_mv(u)) for t, u in ent}
             d = {}
             for u, ts in sg:
@@ -163,7 +163,26 @@ def main():
                 d[t] = (u, "シャッフル")
             return d
 
-        cur = current()
+        cur = current(is_mv)
+        # もう一方の一覧（曲ならMV、MVなら曲）。歌唱の表記と区分をそろえるのに使う
+        other = current(not is_mv)
+        other_fix = catfix["song" if is_mv else "mv"]
+
+        def align(t, singer, cat):
+            """曲とMVで歌唱の表記が違えば長い方に、区分はユニット名にそろえる"""
+            if not singer or t not in other:
+                return singer, cat
+            o_singer, o_cat = other[t]
+            o_cat = other_fix.get(t, o_cat)
+            for u in units:
+                forms = (u + "（", u + " with ")
+                if not all(x == u or x.startswith(forms) for x in (singer, o_singer)):
+                    continue
+                # どちらも長い表記で、どちらの区分もユニット名でないもの（外部コラボなど）はそのまま
+                if singer != o_singer or u in (cat, o_cat):
+                    return max(singer, o_singer, key=len), u
+            return singer, cat
+
         fixes = catfix["mv" if is_mv else "song"]
         for r in rows:
             t = clean(r.get("曲名"))
@@ -175,6 +194,10 @@ def main():
             if not is_mv and (cat == "ソロ" or auto_mv(singer) == "ソロ"):
                 report["skipped"].append(f"{t}（{singer}）：ソロ曲なので曲の一覧には入れません")
                 continue
+            aligned = align(t, singer, cat)
+            if aligned != (singer, cat):
+                report["adjusted"].append(f"{t}：Notionは {singer}／{cat} → {aligned[0]}／{aligned[1]}")
+                singer, cat = aligned
             if t not in cur:
                 if not singer:
                     report["warnings"].append(f"「{t}」は歌唱が空なので追加していません")
