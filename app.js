@@ -380,7 +380,7 @@
     $("#accts").innerHTML = S.accts
       .map(
         (a, i) =>
-          `<div class="acr"><select data-as="${i}" aria-label="サービス">${SVS.map((v) => `<option ${a.sv === v ? "selected" : ""}>${v}</option>`).join("")}</select><input type="text" data-ai="${i}" maxlength="30" value="${esc(a.id)}" placeholder="例：@enstars_ss"><button class="x" type="button" data-ax="${i}" aria-label="削除">×</button></div>`,
+          `<div class="acr"><select data-as="${i}" aria-label="サービス">${SVS.map((v) => `<option ${a.sv === v ? "selected" : ""}>${v}</option>`).join("")}</select><input type="text" data-ai="${i}" aria-label="アカウント名" maxlength="30" value="${esc(a.id)}" placeholder="例：@enstars_ss"><button class="x" type="button" data-ax="${i}" aria-label="削除">×</button></div>`,
       )
       .join("");
   };
@@ -1965,7 +1965,13 @@ ${head}${rest || '<p class="s-empty">左の欄に記入すると、ここに項�
 (() => {
   let F = {};
   try {
-    F = JSON.parse(localStorage.getItem("esRirekiFold3") || "{}");
+    const saved = localStorage.getItem("esRirekiFold3");
+    if (saved) F = JSON.parse(saved) || {};
+    else if (!localStorage.getItem("esRireki1")) {
+      /* 初めて開いた人には「基本情報」だけ開いて見せる */
+      document.querySelectorAll("section.pane").forEach((_, i) => (F[i] = i > 0));
+      localStorage.setItem("esRirekiFold3", JSON.stringify(F));
+    }
   } catch (e) {}
   document.querySelectorAll("section.pane").forEach((sec, i) => {
     const h2 = sec.querySelector(":scope>h2");

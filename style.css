@@ -98,7 +98,8 @@ textarea {
   box-sizing: border-box;
   cursor: pointer;
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  min-height: 44px;
   gap: 10px;
   flex-wrap: wrap;
   width: 100%;
@@ -622,6 +623,9 @@ textarea {
   padding: 0 max(4vw, 16px) 0;
   font-size: 14px;
   color: var(--mut);
+}
+.credit.tools {
+  margin-top: 4px;
 }
 .terms {
   max-width: 1400px;

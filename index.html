@@ -16,7 +16,12 @@
     <meta property="og:description" content="あんスタの推し・参戦歴・走ったイベント・好きな曲などを、履歴書風の画像にまとめてSNSでシェアできる非公式ファンメイドツールです。" />
     <meta property="og:url" content="https://mmtnhshs.github.io/enstars-rirekisho/" />
     <meta property="og:locale" content="ja_JP" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://mmtnhshs.github.io/enstars-rirekisho/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="あんスタ履歴書メーカー" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://mmtnhshs.github.io/enstars-rirekisho/ogp.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -37,6 +42,9 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap"
     />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -110,7 +118,7 @@
                 ><input type="text" id="acs" maxlength="15" placeholder="例：12人／数えきれない"
               /></label>
             </div>
-            <input type="text" id="fam" maxlength="30" placeholder="その他（例：缶バッジ200個）" class="mt8" />
+            <input type="text" id="fam" aria-label="その他の扶養家族" maxlength="30" placeholder="その他（例：缶バッジ200個）" class="mt8" />
           </div>
         </section>
 
@@ -123,7 +131,7 @@
           ></label>
           <input
             type="text"
-            id="topf"
+            id="topf" aria-label="最推しを自由に入力"
             maxlength="16"
             placeholder="最推しを自由に入力（例：大吉）"
             class="topf"
@@ -133,7 +141,7 @@
             <span>推しユニット（いくつでも）</span>
             <div class="chips" id="units"></div>
             <div class="inl">
-              <input type="text" id="ufn" maxlength="20" placeholder="自由に入力（例：ナイトキラーズ）" /><button
+              <input type="text" id="ufn" aria-label="推しユニットを自由に入力" maxlength="20" placeholder="自由に入力（例：ナイトキラーズ）" /><button
                 class="btn sm"
                 id="ufa"
                 type="button"
@@ -147,7 +155,7 @@
             <span>他の推し（いくつでも）</span>
             <div id="others"></div>
             <div class="inl">
-              <input type="text" id="ofn" maxlength="16" placeholder="自由に入力（例：大吉）" /><button
+              <input type="text" id="ofn" aria-label="他の推しを自由に入力" maxlength="16" placeholder="自由に入力（例：大吉）" /><button
                 class="btn sm"
                 id="ofa"
                 type="button"
@@ -184,7 +192,7 @@
           <div class="fld mb10"><span>取得した年月（任意）</span><span class="ym" id="lid"></span></div>
           <div class="chips" id="licp"></div>
           <div class="inl">
-            <input type="text" id="lin" maxlength="40" placeholder="自由に入力（例：推しの誕生日に休暇取得）" /><button
+            <input type="text" id="lin" aria-label="資格・免許を自由に入力" maxlength="40" placeholder="自由に入力（例：推しの誕生日に休暇取得）" /><button
               class="btn sm"
               id="lia"
               type="button"
@@ -205,12 +213,12 @@
             <span>参戦率の計算に入れるカテゴリ（外したカテゴリはリストと履歴書から隠れます）</span>
             <div class="chips m0" id="lcat"></div>
           </div>
-          <div class="filt wide"><input type="text" id="lq" placeholder="公演名で検索" /><select id="lu"></select></div>
+          <div class="filt wide"><input type="text" id="lq" aria-label="公演名で検索" placeholder="公演名で検索" /><select id="lu" aria-label="公演をユニットで絞り込み"></select></div>
           <div class="cnt" id="lcnt"></div>
           <div class="list" id="llist"></div>
           <div class="cat">リストにない公演を追加</div>
           <div class="inl">
-            <input type="text" id="lcn" maxlength="40" placeholder="公演名（例：ES Music Garden）" /><span
+            <input type="text" id="lcn" aria-label="リストにない公演名" maxlength="40" placeholder="公演名（例：ES Music Garden）" /><span
               class="ym"
               id="lcd"
             ></span
@@ -226,15 +234,15 @@
           </p>
           <div class="meter" id="em"></div>
           <div class="filt">
-            <input type="text" id="eq" placeholder="イベント名で検索" /><select id="eu"></select
-            ><select id="ec"></select>
+            <input type="text" id="eq" aria-label="イベント名で検索" placeholder="イベント名で検索" /><select id="eu" aria-label="イベントをユニットで絞り込み"></select
+            ><select id="ec" aria-label="イベントを☆5のアイドルで絞り込み"></select>
           </div>
           <label class="tg"><input type="checkbox" id="eh" />ハマった翌月以降だけ表示</label>
           <div class="cnt" id="ecnt"></div>
           <div class="list" id="elist"></div>
           <div class="pick" id="epick"></div>
           <div class="inl">
-            <input type="text" id="ecn" maxlength="40" placeholder="リストにないイベント（!時代など）" /><span
+            <input type="text" id="ecn" aria-label="リストにないイベント名" maxlength="40" placeholder="リストにないイベント（!時代など）" /><span
               class="ym"
               id="ecd"
             ></span
@@ -246,13 +254,13 @@
           <h2><b>七</b>好きな曲・MV</h2>
           <div class="cat">好きな曲</div>
           <p class="hint">10曲まで。リストにない曲は下の欄から追加できます。</p>
-          <div class="filt wide"><input type="text" id="sq" placeholder="曲名で検索" /><select id="su"></select></div>
+          <div class="filt wide"><input type="text" id="sq" aria-label="好きな曲を検索" placeholder="曲名で検索" /><select id="su" aria-label="曲をユニットで絞り込み"></select></div>
           <div class="list h260" id="slist"></div>
           <div class="pick" id="spick"></div>
           <div class="inl">
-            <input type="text" id="scn" maxlength="40" placeholder="曲名を直接入力" /><input
+            <input type="text" id="scn" aria-label="リストにない曲名" maxlength="40" placeholder="曲名を直接入力" /><input
               type="text"
-              id="scu"
+              id="scu" aria-label="リストにない曲の歌唱"
               maxlength="30"
               placeholder="歌唱（任意・例：Knights）"
             /><button class="btn sm" id="sca" type="button">追加</button>
@@ -261,13 +269,13 @@
           <p class="hint">
             MVが公開されている曲から10曲まで。ソロ曲・VS曲・シャッフル曲も入っています。選んだMVには自分で撮ったスクショを貼れます。貼らない場合は曲名だけを載せます。
           </p>
-          <div class="filt wide"><input type="text" id="mq" placeholder="曲名で検索" /><select id="mu"></select></div>
+          <div class="filt wide"><input type="text" id="mq" aria-label="好きなMVを検索" placeholder="曲名で検索" /><select id="mu" aria-label="MVをユニットで絞り込み"></select></div>
           <div class="list h260" id="mlist"></div>
           <div class="pick" id="mpick"></div>
           <div class="inl">
-            <input type="text" id="mcn" maxlength="40" placeholder="曲名を直接入力" /><input
+            <input type="text" id="mcn" aria-label="リストにないMVの曲名" maxlength="40" placeholder="曲名を直接入力" /><input
               type="text"
-              id="mcu"
+              id="mcu" aria-label="リストにないMVの歌唱"
               maxlength="30"
               placeholder="歌唱（任意・例：Knights）"
             /><button class="btn sm" id="mca" type="button">追加</button>
@@ -280,15 +288,15 @@
             メインストーリー・追憶・!!のイベントストーリーから10個まで。イベントストーリーはイベント従事歴と同じく、名前・ユニット・☆5のアイドルで絞り込めます。リストにないものは直接入力できます。
           </p>
           <div class="filt">
-            <input type="text" id="tq" placeholder="ストーリー名で検索" /><select id="tu"></select
-            ><select id="tc"></select>
+            <input type="text" id="tq" aria-label="ストーリー名で検索" placeholder="ストーリー名で検索" /><select id="tu" aria-label="ストーリーをユニットで絞り込み"></select
+            ><select id="tc" aria-label="ストーリーをアイドルで絞り込み"></select>
           </div>
           <label class="tg"><input type="checkbox" id="th" />ハマった翌月以降だけ表示</label>
           <div class="cnt" id="tcnt"></div>
           <div class="list h260" id="tlist"></div>
           <div class="pick" id="tpick"></div>
           <div class="inl">
-            <input type="text" id="tcn" maxlength="40" placeholder="ストーリー名を直接入力" /><button
+            <input type="text" id="tcn" aria-label="リストにないストーリー名" maxlength="40" placeholder="ストーリー名を直接入力" /><button
               class="btn sm"
               id="tca"
               type="button"
@@ -304,11 +312,11 @@
             それぞれ6つまで。名前やアイドルで検索できます。自分で撮ったスクショも貼れます（貼らない場合は名前だけ載せます）。
           </p>
           <div class="cat">好きな衣装</div>
-          <div class="filt wide"><input type="text" id="oq" placeholder="衣装名で検索" /><select id="ou"></select></div>
+          <div class="filt wide"><input type="text" id="oq" aria-label="衣装名で検索" placeholder="衣装名で検索" /><select id="ou" aria-label="衣装をユニットで絞り込み"></select></div>
           <div class="list h240" id="olist"></div>
           <div class="pick" id="opick"></div>
           <div class="inl">
-            <input type="text" id="ocn" maxlength="40" placeholder="リストにない衣装を直接入力" /><button
+            <input type="text" id="ocn" aria-label="リストにない衣装名" maxlength="40" placeholder="リストにない衣装を直接入力" /><button
               class="btn sm"
               id="oca"
               type="button"
@@ -318,12 +326,12 @@
           </div>
           <div class="cat mt22">好きなカード</div>
           <div class="filt wide">
-            <input type="text" id="kq" placeholder="カード名で検索" /><select id="ku"></select>
+            <input type="text" id="kq" aria-label="カード名で検索" placeholder="カード名で検索" /><select id="ku" aria-label="カードをアイドル・ユニットで絞り込み"></select>
           </div>
           <div class="list h240" id="klist"></div>
           <div class="pick" id="kpick"></div>
           <div class="inl">
-            <input type="text" id="kcn" maxlength="40" placeholder="リストにないカードを直接入力" /><button
+            <input type="text" id="kcn" aria-label="リストにないカード名" maxlength="40" placeholder="リストにないカードを直接入力" /><button
               class="btn sm"
               id="kca"
               type="button"
@@ -373,6 +381,7 @@
     <div class="dock"><button class="btn pri" id="mk2" type="button">画像にする</button></div>
     <footer>
       <p class="credit">制作者：<a href="https://x.com/enstars_ss" target="_blank" rel="noopener">@enstars_ss</a></p>
+      <p class="credit tools">ほかのツール：<a style="white-space:nowrap" href="https://mmtnhshs.github.io/enstars-shindan/" target="_blank" rel="noopener">性格診断</a> ／ <a style="white-space:nowrap" href="https://mmtnhshs.github.io/enstars-musicguess/" target="_blank" rel="noopener">楽曲当てゲーム</a> ／ <a style="white-space:nowrap" href="https://mmtnhshs.github.io/enstars-basic-score/solo/" target="_blank" rel="noopener">Basicスコア計算</a></p>
       <div class="terms">
         <h2>ご利用について</h2>
         <ul>
