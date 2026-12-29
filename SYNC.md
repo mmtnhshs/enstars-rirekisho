@@ -5,11 +5,13 @@
 
 ## 対象と Notion のビュー
 
-| 種類 | `--kind` | Notion のビュー（`notion-query-data-sources` の view モードに渡す） |
-| --- | --- | --- |
-| 衣装 | `cos` | （非公開） |
-| MV | `mv` | （非公開） |
-| 曲 | `song` | （非公開） |
+| 種類 | `--kind` |
+| --- | --- |
+| 衣装 | `cos` |
+| MV | `mv` |
+| 曲 | `song` |
+
+各データベースのビューの URL は公開しないため、ここには書きません。定期タスクの指示に書いてあります。
 
 rows モードと SQL モードは Notion 側の回数上限に当たりやすいので、**view モード**で読みます（`page_size: 100`、`has_more` が true の間は `next_cursor` を `start_cursor` に渡して最後まで）。
 
