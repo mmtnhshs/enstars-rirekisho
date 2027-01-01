@@ -282,8 +282,8 @@ Crazy:B>RISKY VENUS|Be The Party Bee!|PARANOIA STREET|Helter-Spider|Foolish Alie
 UNDEAD>IMMORAL WORLD|Nightless World|Darkness 4|FORBIDDEN RAIN|DESTRUCTION ROAD|Wanderlust Sailing|Savage Love Affair|SWINGIN' PARONIRIA|Gate of the Abyss|Valentine Eve's Nightmare|Melody in the Dark|ハニーミルクはお好みで|罪の底|Resurrection of Soul|Sustain Memories|RAMBLING MOON
 Ra*bits>Dream Collection|野うさぎマーチ♪|メルティ♡キッチン|Love Ra*bits Party!!|Joyful×Box*|Milky Starry Charm|メイド・イン・トキメキ♪|ハレノヒSugar Wave|うさぎの森の音楽会|JUMPIN' LUCK BEAT|RaRaRa＊Station!|ヒカリスペクトル|FALLIN' LOVE=IT'S WONDERLAND|Love it Love it|パラレルメイズ|HAO♡RABI
 紅月>紅月いろは唄|夜空、然りとて鵲は|剣戟の舞|祭夜絵巻|百花繚乱、紅月夜|薄紅色の約束|LOUDEST BUGS|月下無双、紅の舞|斬 ―決意ノ刃―|夏鳥の詩 ―サマーバード―|金色千夜夢舞台|絲|月光奇譚|百花繚乱、紅月夜（2025 ver.）|炎纏焰踊千変万火|白銀の誓願
-MELLOW DEAR US>BUBBLE GUM DANCE|Dear World|Mellow Addiction
-Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|Knights the Phantom Thief|Article of Faith|Fight for Judge|Voice of Sword|Secret Masquerade|Luminous Crown|Heart Collector|Or the Beautiful Golden Drop|Wonderful Happiness|Promise Swords|Castle of my Heart|Coruscate Breeze|Little Romance
+MELLOW DEAR US>BUBBLE GUM DANCE|Dear World|Mellow Addiction|Spin
+Knights>Silent Oath|Grateful allegiance|Mystic Fragrance|Knights the Phantom Thief|Article of Faith|Fight for Judge|Voice of Sword|Secret Masquerade|Luminous Crown|Heart Collector|Or the Beautiful Golden Drop|Wonderful Happiness|Promise Swords|Castle of my Heart|Coruscate Breeze|Little Romance|Gratitude Resonance
 Switch>オモイノカケラ|Knockin' Fantasy|Galaxy Destiny|Temptation Magic|エメラルドプラネット|I "Witch" You A Happy Halloween!|イースター・カーニバル|Magic for your "Switch"|Romancing Cruise|Chocola-Tic After School|Brilliant Smile|A little bit UP!!|Wish upon a MUSIC!!|Switching Journey|Seven Days "Prismagic"
 MaM>Blooming World|君印 Be Ambitious!!|Festive!|愉快痛快 That's alright!|ハロウィン・ランデブー|ハンズクラフト|Light on the Orbit|HELLO, NEW YEAR!|ラスト・ページ
 Double Face>Stippling|=EYE=|No name yet|Bye-Bye Buddy|ネビュラ|Secret of Metropolis
