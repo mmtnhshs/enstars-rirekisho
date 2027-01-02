@@ -79,6 +79,7 @@ const LIVE_RAW = [
   ["drs", "ドラマティカ", "劇団『ドラマティカ』SPECIAL ACT", "2026-03"],
   ["tsk", "あんステ", "THE STAGE -Requiem from Knights-", "2026-06"],
   ["ts7", "あんステ", "THE STAGE -10th Anniversary LIVE-", "2026-08"],
+  ["ts8", "あんステ", "THE STAGE -DEBUT SHOWCASE-", "2026-12"],
   ["ss1", "スタステ", "Starry Stage 1st ～in 幕張メッセ～", "2018-04"],
   ["ss2", "スタステ", "Starry Stage 2nd ～in 日本武道館～", "2019-01"],
   ["ss4", "スタステ", "Starry Stage 4th -Star's Parade-", "2021-07"],
@@ -266,7 +267,9 @@ const EVRAW = `2020-03-31|新星団★輝きのBIGBANG！|スバル|
 2026-10-15|悪夢★暗闇とらいむLIEト|ライカ|
 2026-10-31|ワールドツアー編／AREA07 2wink VS 流星隊|翠|2wink,流星隊
 2026-11-15|奥義修得☆それゆけ、HAOHAOらび！|光|
-2026-11-30|ワールドツアー編／AREA08 Eden VS UNDEAD|凪砂|Eden,UNDEAD`;
+2026-11-30|ワールドツアー編／AREA08 Eden VS UNDEAD|凪砂|Eden,UNDEAD
+2026-12-15|漢物語＊飾り立てて、咲残華！|紅郎|
+2026-12-31|ワールドツアー編／FINAL ROUND Knights VS MELLOW DEAR US|ジュイス 嵐|Knights,MELLOW DEAR US`;
 
 /* 楽曲：ユニット>曲名|曲名|... */
 const SGRAW = `Trickstar>CHERRY HAPPY STREAM|Welcome to the Trickstar Night☆|Infinite Star|1st SING-ALONG☆|ONLY YOUR STARS！（Trickstar Ver.）|HEART→BEATER!!!!|BIGBANG REFLECTION!!|BREAKTHROUGH!|虹色のSeasons|Daydream×Reality|Rebellion Star|Finder Girl|Romantic Xday!|Unstoppable Love!|幸せの歌|ワチャガナドゥ？|ONLY YOUR STARS!|CELEBRATE!!
@@ -1271,7 +1274,17 @@ const CARDRAW = `200315|天上のリーダー|天祥院 英智
 261031|流れ星の奮起|高峯 翠
 261110|花びらに願いを|鳴上 嵐
 261114|夢中のスポーツ|春川 宙
-261115|好好・ファイト|天満 光`;
+261115|好好・ファイト|天満 光
+261125|Sweet Reverie|瀬名 泉
+261129|魔群の饗宴|乙狩 アドニス
+261130|神々の啓示|乱 凪砂
+261210|誰かに刺さる魅力|エス
+261214|ドラマチック・タイム|甘楽 チトセ
+261215|咲残華に誓う愛|鬼龍 紅郎
+261230|揺るがない愛の定義|円果 望見
+261230|気高き騎士の志|朱桜 司
+261231|湧き立つ心と理想|小鹿 ジュイス
+261231|志を咲かせる花|鳴上 嵐`;
 
 /* 衣装（☆5カードのMV衣装）：衣装名|着られるアイドル（空白区切り、ALL=全員） */
 const COSRAW = `Double Face衣装|こはく 斑
